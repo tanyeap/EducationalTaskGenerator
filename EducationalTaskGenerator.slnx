@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="EducationalTaskGenerator.Common/EducationalTaskGenerator.Common.csproj" />
+  <Project Path="EducationalTaskGenerator.Export/EducationalTaskGenerator.Export.csproj" Id="fd9b452d-eb9f-43d6-843f-c1d985b2313d" />
 </Solution>

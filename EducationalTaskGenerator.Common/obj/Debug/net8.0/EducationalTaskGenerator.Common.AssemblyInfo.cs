@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EducationalTaskGenerator.Common")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+448f1dd13b7ce6a9e54ddf3e0a8e04e5b3d0452f")]
 [assembly: System.Reflection.AssemblyProductAttribute("EducationalTaskGenerator.Common")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EducationalTaskGenerator.Common")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
