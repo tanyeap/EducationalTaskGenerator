@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\EducationalTaskGenerator.Common\EducationalTaskGenerator.Common.csproj" />
+  </ItemGroup>
+
 </Project>

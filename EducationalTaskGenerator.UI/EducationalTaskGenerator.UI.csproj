@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EducationalTaskGenerator.Common\EducationalTaskGenerator.Common.csproj" />
+    <ProjectReference Include="..\EducationalTaskGenerator.Didactic\EducationalTaskGenerator.Didactic.csproj" />
+    <ProjectReference Include="..\EducationalTaskGenerator.Export\EducationalTaskGenerator.Export.csproj" />
+    <ProjectReference Include="..\EducationalTaskGenerator.Management\EducationalTaskGenerator.Management.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="data\**\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

@@ -1,5 +1,8 @@
 <Solution>
+  <Folder Name="/Элементы решения/" />
   <Project Path="EducationalTaskGenerator.Common/EducationalTaskGenerator.Common.csproj" />
   <Project Path="EducationalTaskGenerator.Didactic/EducationalTaskGenerator.Didactic.csproj" Id="42f6f637-185d-40e2-b3cb-40973951e7bc" />
   <Project Path="EducationalTaskGenerator.Export/EducationalTaskGenerator.Export.csproj" Id="fd9b452d-eb9f-43d6-843f-c1d985b2313d" />
+  <Project Path="EducationalTaskGenerator.Management/EducationalTaskGenerator.Management.csproj" />
+  <Project Path="EducationalTaskGenerator.UI/EducationalTaskGenerator.UI.csproj" Id="79f00c92-8f2a-4b46-b761-007d9525d0a8" />
 </Solution>

@@ -1,11 +1,6 @@
-﻿using EducationalTaskGenerator.Common;
-using EducationalTaskGenerator.Common.Interfaces;
+﻿using EducationalTaskGenerator.Common.Interfaces;
 using EducationalTaskGenerator.Common.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace EducationalTaskGenerator.Didactic
 {
@@ -35,7 +30,7 @@ namespace EducationalTaskGenerator.Didactic
         public GeneratedTask Generate(Topic topic)
         {
             if (topic?.Terms is null)
-                throw new ArgumentException("Тема не содержит понятий.", nameof(topic));
+                throw new ArgumentException("Тема не содержит понятий", nameof(topic));
 
             //свои понятия и лишние
             var sameCategory = new List<Term>();
@@ -50,10 +45,10 @@ namespace EducationalTaskGenerator.Didactic
             }
 
             if (distractors.Count == 0)
-                throw new InvalidOperationException("В теме нет понятия, не входящего в категорию — нельзя построить «Найди лишнее».");
+                throw new InvalidOperationException("В теме нет понятия, не входящего в категорию — нельзя построить «Найди лишнее»");
 
             if (sameCategory.Count < SameCategorySize)
-                throw new InvalidOperationException($"Нужно минимум {SameCategorySize} понятия из темы «{topic.Name}». " + $"Найдено {sameCategory.Count}.");
+                throw new InvalidOperationException($"Нужно минимум {SameCategorySize} понятия из темы «{topic.Name}». " + $"Найдено {sameCategory.Count}");
 
             //выбираем случайное лишнее понятие
             var distractor = distractors[_random.Next(distractors.Count)];
@@ -88,7 +83,7 @@ namespace EducationalTaskGenerator.Didactic
             return new GeneratedTask
             {
                 Title = $"Найди лишнее: {topic.Name}",
-                Instructions = "Найдите понятие, которое не относится к заданной теме.",
+                Instructions = "Найдите понятие, которое не относится к заданной теме",
                 Content = content.ToString(),
                 Answers = answers.ToString()
             };

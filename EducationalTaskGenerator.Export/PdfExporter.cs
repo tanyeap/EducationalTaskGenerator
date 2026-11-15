@@ -22,7 +22,7 @@ namespace EducationalTaskGenerator.Export
                     page.Size(PageSizes.A4);
                     page.Margin(2, Unit.Centimetre);
                     page.PageColor(Colors.White);
-                    page.DefaultTextStyle(x => x.FontSize(12).FontFamily("Times New Roman"));
+                    page.DefaultTextStyle(x => x.FontSize(12).FontFamily(QuestPDF.Helpers.Fonts.Lato));
 
                     page.Header()
                         .Text(task.Title)
