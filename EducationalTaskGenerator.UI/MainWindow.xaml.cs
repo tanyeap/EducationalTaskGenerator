@@ -229,7 +229,7 @@ namespace EducationalTaskGenerator.UI
                     Title = $"{selectedTopic.Subject}: {selectedTopic.Name} ({taskType})",
                     VariantNumber = 1,
                     Instructions = "Внимательно прочитайте термины и выполните задание",
-                    // Временно выводим список реальных терминов, если они подгрузились из JSON
+                    // пока что выводим список реальных терминов, подгруженных из джсона
                     Content = $"В теме найдено терминов: {selectedTopic.Terms.Count}\n\n" +
                               string.Join("\n", selectedTopic.Terms.Select(t => $"- {t.Word}: {t.Definition}")),
                     Answers = "Ответы для проверки"

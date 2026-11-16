@@ -9,62 +9,55 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="30">
         <StackPanel MaxWidth="800" HorizontalAlignment="Left">
 
-            <!-- Заголовок -->
             <TextBlock Text="О программе" 
                    FontSize="28" 
                    FontWeight="Bold" 
-                   Foreground="#2c3e50" 
-                   Margin="0,0,0,20"/>
-
-            <TextBlock Text="Добро пожаловать в Генератор учебных заданий! Это приложение создано для того, чтобы помочь учителям быстро и удобно формировать раздаточные материалы, карточки и проверочные работы для учеников." 
+                   Foreground="{StaticResource TextColor}"/>
+            <TextBlock Text="Инструкция для учителя по работе с учебным конструктором" 
                    FontSize="14" 
-                   TextWrapping="Wrap" 
-                   Foreground="#34495e" 
-                   Margin="0,0,0,30"/>
+                   Foreground="{StaticResource TextMutedColor}" 
+                   Margin="0,5,0,20"/>
 
-            <!-- Инструкция -->
-            <Border Background="#f8f9fa" CornerRadius="8" Padding="25" BorderBrush="#e2e8f0" BorderThickness="1">
+            <!-- карточка с инструкцией -->
+            <Border Background="{StaticResource CardBgColor}" CornerRadius="12" Padding="30" Effect="{StaticResource CardShadow}">
                 <StackPanel>
                     <TextBlock Text="Краткая инструкция для учителя" 
-                           FontSize="20" 
+                           FontSize="18" 
                            FontWeight="SemiBold" 
-                           Foreground="#2c3e50" 
-                           Margin="0,0,0,20"/>
+                           Foreground="{StaticResource TextColor}" 
+                           Margin="0,0,0,25"/>
 
-                    <!-- Шаг 1 -->
                     <TextBlock Text="Шаг 1: Подготовка учебной базы" 
-                           FontSize="16" 
+                           FontSize="15" 
                            FontWeight="Bold" 
-                           Foreground="#34495e" 
+                           Foreground="{StaticResource TextColor}" 
                            Margin="0,0,0,5"/>
-                    <TextBlock Text="Перейдите во вкладку «Управление данными». Здесь вы можете добавлять новые предметы, темы и списки терминов с их определениями. Эта база будет использоваться для автоматического составления заданий. Вы также можете редактировать уже существующие материалы." 
+                    <TextBlock Text="Перейдите во вкладку «Управление данными». Здесь вы можете просматривать существующие классы, предметы и темы, а также добавлять новые темы и термины с определениями. Вся информация сохраняется в JSON-файлах." 
                            FontSize="14" 
                            TextWrapping="Wrap" 
-                           Foreground="#475569" 
+                           Foreground="{StaticResource TextMutedColor}" 
                            Margin="0,0,0,20"/>
 
-                    <!-- Шаг 2 -->
                     <TextBlock Text="Шаг 2: Настройка задания" 
-                           FontSize="16" 
+                           FontSize="15" 
                            FontWeight="Bold" 
-                           Foreground="#34495e" 
+                           Foreground="{StaticResource TextColor}" 
                            Margin="0,0,0,5"/>
-                    <TextBlock Text="Перейдите во вкладку «Генератор заданий». Выберите нужный класс, предмет и тему урока. Затем укажите тип задания (например, кроссворд, тест или задание на соответствие) и выберите количество вариантов, если вам нужно распечатать разные карточки для соседних парт." 
+                    <TextBlock Text="Перейдите во вкладку «Генератор заданий». Выберите нужный класс, предмет и тему урока. Укажите вид задания (например, соответствие, кроссворд или найди лишнее) и выберите желаемое количество вариантов." 
                            FontSize="14" 
                            TextWrapping="Wrap" 
-                           Foreground="#475569" 
+                           Foreground="{StaticResource TextMutedColor}" 
                            Margin="0,0,0,20"/>
 
-                    <!-- Шаг 3 -->
-                    <TextBlock Text="Шаг 3: Генерация и печать" 
-                           FontSize="16" 
+                    <TextBlock Text="Шаг 3: Генерация и предпросмотр" 
+                           FontSize="15" 
                            FontWeight="Bold" 
-                           Foreground="#34495e" 
+                           Foreground="{StaticResource TextColor}" 
                            Margin="0,0,0,5"/>
-                    <TextBlock Text="Нажмите кнопку «Сгенерировать». Программа автоматически перемешает термины, создаст уникальные задания и сформирует готовый PDF-документ. Вы сразу увидите его на экране предпросмотра. Отсюда документ можно сохранить на компьютер или отправить напрямую на принтер." 
+                    <TextBlock Text="Нажмите кнопку «Сгенерировать». Программа создаст готовый документ, и вы сразу увидите его на экране предпросмотра. Оттуда его можно сохранить в формате PDF." 
                            FontSize="14" 
                            TextWrapping="Wrap" 
-                           Foreground="#475569" 
+                           Foreground="{StaticResource TextMutedColor}" 
                            Margin="0,0,0,10"/>
                 </StackPanel>
             </Border>
@@ -73,8 +66,8 @@
                    FontSize="14" 
                    FontStyle="Italic"
                    TextWrapping="Wrap" 
-                   Foreground="#64748b" 
-                   Margin="0,30,0,0"
+                   Foreground="{StaticResource TextMutedColor}" 
+                   Margin="0,25,0,0"
                    HorizontalAlignment="Center"/>
         </StackPanel>
     </ScrollViewer>
