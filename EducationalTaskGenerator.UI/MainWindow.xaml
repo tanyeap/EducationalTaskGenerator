@@ -7,8 +7,9 @@
         mc:Ignorable="d"
         Title="Учебный конструктор" Height="700" Width="1000"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI">
-    <Border Background="{StaticResource BgColor}" CornerRadius="12" BorderBrush="#D0D5E0" BorderThickness="1">
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI"
+        FontSize="14" Foreground="{DynamicResource TextColor}">
+    <Border Background="{DynamicResource BgColor}" CornerRadius="12" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="50"/>
@@ -23,26 +24,25 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="Учебный конструктор" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="20,0,0,0"/>
+                <TextBlock Text="Учебный конструктор" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="20,0,0,0" Foreground="{DynamicResource TextColor}"/>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,15,0">
-
                     <Button x:Name="ThemeToggleButton" Content="Светлая" FontSize="12" Margin="0,0,20,0" 
-                            VerticalAlignment="Center" Cursor="Hand" Background="Transparent" BorderThickness="0"
-                            Click="ThemeToggleButton_Click"/>
+                        VerticalAlignment="Center" Style="{StaticResource HeaderIconButtonStyle}"
+                        Click="ThemeToggleButton_Click"/>
 
-                    <Border Width="1" Height="20" Background="#D0D5E0" Margin="0,0,20,0"/>
+                    <Border Width="1" Height="20" Background="{DynamicResource BorderColor}" Margin="0,0,20,0"/>
 
-                    <Button Content="A-" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" Cursor="Hand" 
-                            Background="Transparent" BorderThickness="0" Click="DecreaseFontButton_Click"/>
-                    <Button Content="A" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center" Cursor="Hand" 
-                            Background="Transparent" BorderThickness="0" Click="NormalFontButton_Click"/>
-                    <Button Content="A+" FontSize="16" Margin="0,0,20,0" VerticalAlignment="Center" Cursor="Hand" 
-                            Background="Transparent" BorderThickness="0" Click="IncreaseFontButton_Click"/>
+                    <Button Content="A-" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" 
+                        Style="{StaticResource HeaderIconButtonStyle}" Click="DecreaseFontButton_Click"/>
+                    <Button Content="A" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center" 
+                        Style="{StaticResource HeaderIconButtonStyle}" Click="NormalFontButton_Click"/>
+                    <Button Content="A+" FontSize="16" Margin="0,0,20,0" VerticalAlignment="Center" 
+                        Style="{StaticResource HeaderIconButtonStyle}" Click="IncreaseFontButton_Click"/>
 
-                    <Button Content="—" Width="30" Height="30" Background="Transparent" BorderThickness="0" Click="MinimizeWindow"/>
-                    <Button Content="☐" Width="30" Height="30" Background="Transparent" BorderThickness="0" Click="MaximizeWindow"/>
-                    <Button Content="✕" Width="30" Height="30" Background="Transparent" BorderThickness="0" Click="CloseWindow"/>
+                    <Button Content="—" Width="30" Height="30" Style="{StaticResource HeaderIconButtonStyle}" Click="MinimizeWindow"/>
+                    <Button Content="☐" Width="30" Height="30" Style="{StaticResource HeaderIconButtonStyle}" Click="MaximizeWindow"/>
+                    <Button Content="✕" Width="30" Height="30" Style="{StaticResource HeaderIconButtonStyle}" Click="CloseWindow"/>
                 </StackPanel>
             </Grid>
 
@@ -54,18 +54,16 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- меню сбоку -->
-                <Border Background="{StaticResource SidebarBgColor}" CornerRadius="0,0,0,12">
+                <Border Background="{DynamicResource SidebarBgColor}" CornerRadius="0,0,0,12">
                     <StackPanel Margin="10,20,10,0">
                         <RadioButton Style="{StaticResource ToggleButtonStyle}" IsChecked="True" Height="50" Margin="0,0,0,10"
                             Checked="NavGenerator_Checked">
                             <TextBlock Text="Генератор заданий" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
                         </RadioButton>
-
                         <RadioButton Style="{StaticResource ToggleButtonStyle}" Height="50" Margin="0,0,0,10"
                             Checked="NavData_Checked">
                             <TextBlock Text="Управление данными" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
                         </RadioButton>
-
                         <RadioButton Style="{StaticResource ToggleButtonStyle}" Height="50"
                             Checked="NavAbout_Checked">
                             <TextBlock Text="О программе" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
@@ -75,14 +73,13 @@
 
                 <!-- центр -->
                 <Grid Grid.Column="1">
-
                     <!-- 1. экран генератора -->
                     <ScrollViewer x:Name="GeneratorPanel" Margin="30,10,30,20" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <TextBlock Text="Создание задания" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextColor}"/>
-                            <TextBlock Text="Выберите параметры будущего задания" FontSize="14" Foreground="{StaticResource TextMutedColor}" Margin="0,5,0,20"/>
+                            <TextBlock Text="Создание задания" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextColor}"/>
+                            <TextBlock Text="Выберите параметры будущего задания" FontSize="14" Foreground="{DynamicResource TextMutedColor}" Margin="0,5,0,20"/>
 
-                            <Border Background="{StaticResource CardBgColor}" CornerRadius="12" Padding="30" Effect="{StaticResource CardShadow}">
+                            <Border Background="{DynamicResource CardBgColor}" CornerRadius="12" Padding="30" Effect="{StaticResource CardShadow}">
                                 <StackPanel>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -97,7 +94,7 @@
                                             <RowDefinition Height="50"/>
                                         </Grid.RowDefinitions>
 
-                                        <TextBlock Text="Класс" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" FontSize="14"/>
+                                        <TextBlock Text="Класс" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>
                                         <ComboBox x:Name="GradeComboBox" Grid.Row="0" Grid.Column="1" Height="35" VerticalContentAlignment="Center"
                                             SelectionChanged="GradeComboBox_SelectionChanged">
                                             <ComboBoxItem Content="1 класс" Tag="1"/>
@@ -106,21 +103,21 @@
                                             <ComboBoxItem Content="4 класс" Tag="4"/>
                                         </ComboBox>
 
-                                        <TextBlock Text="Предмет" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" FontSize="14"/>
+                                        <TextBlock Text="Предмет" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>
                                         <ComboBox x:Name="SubjectComboBox" Grid.Row="1" Grid.Column="1" Height="35" VerticalContentAlignment="Center"
                                             SelectionChanged="SubjectComboBox_SelectionChanged"/>
 
-                                        <TextBlock Text="Тема" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" FontSize="14"/>
+                                        <TextBlock Text="Тема" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>
                                         <ComboBox x:Name="TopicComboBox" Grid.Row="2" Grid.Column="1" Height="35" VerticalContentAlignment="Center"/>
 
-                                        <TextBlock Text="Вид задания" Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" FontSize="14"/>
+                                        <TextBlock Text="Вид задания" Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>
                                         <ComboBox x:Name="TaskTypeComboBox" Grid.Row="3" Grid.Column="1" Height="35" VerticalContentAlignment="Center">
                                             <ComboBoxItem Content="Соответствие" IsSelected="True"/>
                                             <ComboBoxItem Content="Кроссворд"/>
                                             <ComboBoxItem Content="Найди лишнее"/>
                                         </ComboBox>
 
-                                        <TextBlock Text="Количество вариантов" Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" FontSize="14"/>
+                                        <TextBlock Text="Количество вариантов" Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>
                                         <ComboBox x:Name="VariantsTextBox" Grid.Row="4" Grid.Column="1" Height="35" VerticalContentAlignment="Center">
                                             <ComboBoxItem Content="1"/>
                                             <ComboBoxItem Content="2" IsSelected="True"/>
@@ -134,13 +131,13 @@
                         </StackPanel>
                     </ScrollViewer>
 
-                    <!-- 2. экран управления данными (скрыт по умолчанию) -->
+                    <!-- 2. экран управления данными -->
                     <local:DataManagementControl x:Name="DataManagementPanel" Visibility="Collapsed" />
 
-                    <!-- 3. экран предпросмотра PDF (скрыт по умолчанию) -->
+                    <!-- 3. экран предпросмотра PDF -->
                     <local:PreviewControl x:Name="PreviewPanel" Visibility="Collapsed" />
-                    
-                    <!-- 4. экран с инструкцией (скрыт по умолчанию) -->
+
+                    <!-- 4. экран с инструкцией -->
                     <local:AboutControl x:Name="AboutPanel" Visibility="Collapsed" />
                 </Grid>
             </Grid>

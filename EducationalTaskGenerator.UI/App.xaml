@@ -11,11 +11,12 @@
         <SolidColorBrush x:Key="ActiveItemColor" Color="#DFE7F8"/>
         <SolidColorBrush x:Key="TextColor" Color="#1C1E23"/>
         <SolidColorBrush x:Key="TextMutedColor" Color="#7A8499"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#D0D5E0"/>
 
-        <DropShadowEffect x:Key="CardShadow" BlurRadius="15" ShadowDepth="2" Direction="270" Color="#D0D5E0" Opacity="0.4"/>
+        <DropShadowEffect x:Key="CardShadow" BlurRadius="15" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.1"/>
 
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource PrimaryColor}"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="14"/>
@@ -32,7 +33,7 @@
         </Style>
 
         <Style x:Key="ToggleButtonStyle" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
@@ -40,9 +41,36 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#15888888"/>
+                            </Trigger>
+                            
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="{StaticResource ActiveItemColor}"/>
-                                <Setter Property="Foreground" Value="{StaticResource PrimaryColor}"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource ActiveItemColor}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="HeaderIconButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#22888888"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#44888888"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

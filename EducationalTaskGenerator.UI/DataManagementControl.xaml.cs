@@ -44,12 +44,26 @@ namespace EducationalTaskGenerator.UI
             NewTopicPanel.Visibility = Visibility.Collapsed;
         }
 
+        private void TopicComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (AddTermButton != null)
+            {
+                AddTermButton.IsEnabled = TopicComboBox.SelectedItem != null;
+            }
+        }
+
         private void AddTermButton_Click(object sender, RoutedEventArgs e)
         {
+            if (TopicComboBox.SelectedItem == null)
+            {
+                MessageBox.Show("Пожалуйста, выберите тему в навигации перед добавлением термина!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             string word = NewTermWordTextBox.Text.Trim();
             string definition = NewTermDefTextBox.Text.Trim();
 
-            if (string.IsNullOrEmpty(word) || word == "Слово..." || string.IsNullOrEmpty(definition) || definition == "Определение...")
+            if (string.IsNullOrEmpty(word) || string.IsNullOrEmpty(definition))
             {
                 MessageBox.Show("Заполните оба поля!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;

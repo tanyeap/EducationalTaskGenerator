@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace EducationalTaskGenerator.UI
 {
@@ -176,26 +177,42 @@ namespace EducationalTaskGenerator.UI
             this.Close();
         }
 
-        // ОБРАТИТЬ ВНИМАНИЕ
         private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
         {
             _isDarkTheme = !_isDarkTheme;
+            var res = Application.Current.Resources;
 
             if (_isDarkTheme)
             {
                 ThemeToggleButton.Content = "Тёмная";
-                // смена цветов на тёмные
+
+                res["BgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#181A20"));
+                res["CardBgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#22252E"));
+                res["PrimaryColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6C84E8"));
+                res["SidebarBgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E2028"));
+                res["ActiveItemColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2C3142"));
+                res["TextColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F2F4F8"));
+                res["TextMutedColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#9AA3B8"));
+                res["BorderColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#323644"));
             }
             else
             {
                 ThemeToggleButton.Content = "Светлая";
-                // возврат к светлым цветам
+
+                res["BgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F2F5FA"));
+                res["CardBgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+                res["PrimaryColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#5A72D8"));
+                res["SidebarBgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EDF1F8"));
+                res["ActiveItemColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DFE7F8"));
+                res["TextColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1C1E23"));
+                res["TextMutedColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#7A8499"));
+                res["BorderColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D0D5E0"));
             }
         }
 
         private void DecreaseFontButton_Click(object sender, RoutedEventArgs e)
         {
-            this.FontSize = Math.Max(10, this.FontSize - 2);
+            this.FontSize = Math.Max(12, this.FontSize - 2);
         }
 
         private void NormalFontButton_Click(object sender, RoutedEventArgs e)
@@ -205,7 +222,7 @@ namespace EducationalTaskGenerator.UI
 
         private void IncreaseFontButton_Click(object sender, RoutedEventArgs e)
         {
-            this.FontSize = Math.Min(24, this.FontSize + 2);
+            this.FontSize = Math.Min(20, this.FontSize + 2);
         }
 
         // фейковое задание
