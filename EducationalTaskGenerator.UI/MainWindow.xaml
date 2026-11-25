@@ -112,9 +112,9 @@
 
                                         <TextBlock Text="Вид задания" Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>
                                         <ComboBox x:Name="TaskTypeComboBox" Grid.Row="3" Grid.Column="1" Height="35" VerticalContentAlignment="Center">
-                                            <ComboBoxItem Content="Соответствие" IsSelected="True"/>
-                                            <ComboBoxItem Content="Кроссворд"/>
-                                            <ComboBoxItem Content="Найди лишнее"/>
+                                            <ComboBoxItem Content="Соответствие" Tag="Matching" IsSelected="True"/>
+                                            <ComboBoxItem Content="Кроссворд" Tag="Crossword"/>
+                                            <ComboBoxItem Content="Найди лишнее" Tag="OddOneOut"/>
                                         </ComboBox>
 
                                         <TextBlock Text="Количество вариантов" Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>

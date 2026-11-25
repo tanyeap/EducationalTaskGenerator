@@ -24,4 +24,9 @@
     </None>
   </ItemGroup>
 
+	<ItemGroup>
+		<Content Remove="**\QuestPDF.Fonts.Lato.br" />
+		<None Remove="**\QuestPDF.Fonts.Lato.br" />
+	</ItemGroup>
+
 </Project>

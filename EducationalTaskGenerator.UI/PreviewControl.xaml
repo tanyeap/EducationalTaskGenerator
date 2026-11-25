@@ -14,8 +14,11 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0" Margin="0,0,0,20">
-            <Button Content="Вернуться к настройкам" Background="White" Foreground="#1C1E23" 
-                    BorderBrush="#D0D5E0" BorderThickness="1" HorizontalAlignment="Left" Padding="15,8">
+            <Button Content="Вернуться к настройкам" 
+            Background="{DynamicResource CardBgColor}" Foreground="{DynamicResource TextColor}" 
+            BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" 
+            HorizontalAlignment="Left" Padding="15,8"
+            Click="BackButton_Click">
                 <Button.Resources>
                     <Style TargetType="Border">
                         <Setter Property="CornerRadius" Value="6"/>
@@ -23,8 +26,10 @@
                 </Button.Resources>
             </Button>
 
-            <Button Content="Сохранить в PDF" Background="#5A72D8" Foreground="White" FontWeight="SemiBold"
-                    HorizontalAlignment="Right" Padding="15,8" Cursor="Hand">
+            <Button Content="Сохранить в PDF" 
+            Background="{DynamicResource PrimaryColor}" Foreground="White" FontWeight="SemiBold"
+            HorizontalAlignment="Right" Padding="15,8" Cursor="Hand"
+            Click="SavePdfButton_Click">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
@@ -35,18 +40,19 @@
             </Button>
         </Grid>
 
-        <Border Grid.Row="1" Background="#FFFFFF" CornerRadius="12" BorderBrush="#D0D5E0" BorderThickness="1" Padding="10">
+        <Border Grid.Row="1" Background="{DynamicResource CardBgColor}" CornerRadius="12" 
+        BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" Padding="10">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="15" ShadowDepth="2" Direction="270" Color="#D0D5E0" Opacity="0.4"/>
+                <DropShadowEffect BlurRadius="15" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.1"/>
             </Border.Effect>
-
             <Grid>
                 <StackPanel x:Name="PlaceholderPanel" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="📄" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,15"/>
-                    <TextBlock Text="Здесь появится предпросмотр задания" FontSize="16" FontWeight="SemiBold" Foreground="#1C1E23" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Нажмите «Сгенерировать» в левом меню" FontSize="14" Foreground="#7A8499" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                    <TextBlock Text="Здесь появится предпросмотр задания" FontSize="16" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextColor}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Нажмите «Сгенерировать» в левом меню" FontSize="14" 
+                       Foreground="{DynamicResource TextMutedColor}"
+                       HorizontalAlignment="Center" Margin="0,5,0,0"/>
                 </StackPanel>
-
                 <wv2:WebView2 x:Name="PdfViewer" Visibility="Hidden" Margin="5"/>
             </Grid>
         </Border>

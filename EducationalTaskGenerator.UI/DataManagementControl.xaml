@@ -57,7 +57,7 @@
 
         <StackPanel Grid.Row="0" Margin="0,0,0,12">
             <TextBlock Text="Управление данными" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextColor}"/>
-            <TextBlock Text="Добавление и редактирование учебных материалов в базе (JSON)" FontSize="13" Foreground="{DynamicResource TextMutedColor}" Margin="0,2,0,0"/>
+            <TextBlock Text="Добавление и редактирование учебных материалов" FontSize="13" Foreground="{DynamicResource TextMutedColor}" Margin="0,2,0,0"/>
         </StackPanel>
 
         <Border Grid.Row="1" Background="{DynamicResource CardBgColor}" CornerRadius="10" Padding="20,16" Effect="{DynamicResource CardShadow}" Margin="0,0,0,12" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
@@ -76,7 +76,13 @@
                     </Grid.RowDefinitions>
 
                     <TextBlock Text="Класс" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextColor}"/>
-                    <ComboBox x:Name="GradeComboBox" Grid.Row="0" Grid.Column="1" Height="32" VerticalContentAlignment="Center"/>
+                    <ComboBox x:Name="GradeComboBox" Grid.Row="0" Grid.Column="1"
+                        Height="32" VerticalContentAlignment="Center">
+                        <ComboBoxItem Content="1 класс" Tag="1"/>
+                        <ComboBoxItem Content="2 класс" Tag="2"/>
+                        <ComboBoxItem Content="3 класс" Tag="3"/>
+                        <ComboBoxItem Content="4 класс" Tag="4"/>
+                    </ComboBox>
 
                     <TextBlock Text="Предмет" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextColor}"/>
                     <ComboBox x:Name="SubjectComboBox" Grid.Row="1" Grid.Column="1" Height="32" VerticalContentAlignment="Center"/>
@@ -87,16 +93,14 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="120"/>
                         </Grid.ColumnDefinitions>
-                        <ComboBox x:Name="TopicComboBox" Grid.Column="0" Height="32" VerticalContentAlignment="Center" Margin="0,0,10,0" 
+                        <ComboBox x:Name="TopicComboBox" Grid.Column="0" Height="32"
+                            VerticalContentAlignment="Center" Margin="0,0,10,0"
                             SelectionChanged="TopicComboBox_SelectionChanged"/>
-                        <Button x:Name="AddTermButton" Grid.Column="2" Content="Добавить" Height="34" 
-                                Background="{DynamicResource SidebarBgColor}" Foreground="{DynamicResource PrimaryColor}" BorderThickness="0" 
-                                Cursor="Hand" FontWeight="SemiBold" IsEnabled="False" Click="AddTermButton_Click">
-                            <Button.Resources>
-                                <Style TargetType="Border">
-                                    <Setter Property="CornerRadius" Value="6"/>
-                                </Style>
-                            </Button.Resources>
+                        <Button x:Name="CreateTopicButton" Grid.Column="1" Content="Добавить тему"
+                            Background="{DynamicResource SidebarBgColor}"
+                            Foreground="{DynamicResource PrimaryColor}" BorderThickness="0"
+                            Cursor="Hand" FontWeight="SemiBold"
+                            Click="CreateTopicButton_Click">
                         </Button>
                     </Grid>
 
@@ -128,12 +132,27 @@
 
                 <TextBlock x:Name="TermsHeaderTextBlock" Grid.Row="0" Text="Термины и определения" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextColor}" Margin="0,0,0,10"/>
 
-                <ListView x:Name="TermsListView" Grid.Row="1" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" 
-                          Margin="0,0,0,12" Background="#FFFFFF" Foreground="#1C1E23" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListView x:Name="TermsListView" Grid.Row="1" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
+                    Margin="0,0,0,12" Background="{DynamicResource CardBgColor}" Foreground="{DynamicResource TextColor}"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    SelectionChanged="TermsListView_SelectionChanged">
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Header="Термин" Width="200" DisplayMemberBinding="{Binding Word}"/>
-                            <GridViewColumn Header="Определение" Width="480" DisplayMemberBinding="{Binding Definition}"/>
+                            <GridViewColumn Header="Термин" Width="180">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Word}" TextWrapping="Wrap" Margin="0,4"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Определение" Width="530">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Definition}" TextWrapping="Wrap" Margin="0,4"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
                         </GridView>
                     </ListView.View>
                     <ListView.Resources>
@@ -145,16 +164,33 @@
 
                 <Grid Grid.Row="2" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="200"/>
+                        <ColumnDefinition Width="180"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="110"/>
+                        <ColumnDefinition Width="105"/>
+                        <ColumnDefinition Width="95"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBox x:Name="NewTermWordTextBox" Grid.Column="0" Margin="0,0,10,0" Tag="Слово..." Style="{StaticResource PlaceholderTextBoxStyle}"/>
-                    <TextBox x:Name="NewTermDefTextBox" Grid.Column="1" Margin="0,0,10,0" Tag="Определение..." Style="{StaticResource PlaceholderTextBoxStyle}"/>
+                    <TextBox x:Name="NewTermWordTextBox" Grid.Column="0" Margin="0,0,10,0"
+                        Tag="Слово..." Style="{StaticResource PlaceholderTextBoxStyle}"/>
+                    <TextBox x:Name="NewTermDefTextBox" Grid.Column="1" Margin="0,0,10,0"
+                        Tag="Определение..." Style="{StaticResource PlaceholderTextBoxStyle}"/>
 
-                    <Button Grid.Column="2" Content="Добавить" Height="34" Background="{DynamicResource SidebarBgColor}"
-                            Foreground="{DynamicResource PrimaryColor}" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" Click="AddTermButton_Click">
+                    <Button x:Name="SaveTermButton" Grid.Column="2" Content="Добавить" Height="34" Margin="0,0,8,0"
+                        Background="{DynamicResource SidebarBgColor}"
+                        Foreground="{DynamicResource PrimaryColor}" BorderThickness="0"
+                        Cursor="Hand" FontWeight="SemiBold" Click="AddTermButton_Click">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="6"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+
+                    <Button x:Name="DeleteTermButton" Grid.Column="3" Content="Удалить" Height="34"
+                        Background="{DynamicResource SidebarBgColor}"
+                        Foreground="#D9534F" BorderThickness="0"
+                        Cursor="Hand" FontWeight="SemiBold" IsEnabled="False"
+                        Click="DeleteTermButton_Click">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="6"/>

@@ -1,10 +1,8 @@
 ﻿using EducationalTaskGenerator.Common.Interfaces;
 using EducationalTaskGenerator.Common.Models;
-using EducationalTaskGenerator.Export;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -25,11 +23,14 @@ namespace EducationalTaskGenerator.UI
         public MainWindow()
         {
             _dataRootPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
-
             InitializeComponent();
 
-            // пока не написан соотв класс
-            // _dataRepository = new DataRepository(_dataRootPath);
+            _dataRepository = new EducationalTaskGenerator.Management.DataRepository(_dataRootPath);
+
+            PreviewPanel.BackRequested += (s, e) =>
+            {
+                ShowScreen(GeneratorPanel);
+            };
 
             GradeComboBox.SelectedIndex = 2;
         }
@@ -225,36 +226,44 @@ namespace EducationalTaskGenerator.UI
             this.FontSize = Math.Min(20, this.FontSize + 2);
         }
 
-        // фейковое задание
         private void GenerateButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                if (TopicComboBox.SelectedItem is not ComboBoxItem topicItem ||
-                    topicItem.Tag is not Topic selectedTopic)
+                if (GradeComboBox.SelectedItem is not ComboBoxItem gradeItem ||
+                    SubjectComboBox.SelectedItem is not ComboBoxItem subjectItem ||
+                    TopicComboBox.SelectedItem is not ComboBoxItem topicItem ||
+                    topicItem.Tag is not Topic selectedTopic ||
+                    TaskTypeComboBox.SelectedItem is not ComboBoxItem taskTypeItem ||
+                    VariantsTextBox.SelectedItem is not ComboBoxItem variantsItem)
                 {
-                    MessageBox.Show("Пожалуйста, выберите тему для генерации задания", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Пожалуйста, заполните все параметры генерации", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
-                string taskType = ((ComboBoxItem)TaskTypeComboBox.SelectedItem).Content.ToString();
-
-                // ВРЕМЕННАЯ ЗАГЛУШКА
-                // используем реальную модель GeneratedTask для теста экспорта
-                GeneratedTask task = new GeneratedTask
+                // настройки
+                var config = new TaskConfiguration
                 {
-                    Title = $"{selectedTopic.Subject}: {selectedTopic.Name} ({taskType})",
-                    VariantNumber = 1,
-                    Instructions = "Внимательно прочитайте термины и выполните задание",
-                    // пока что выводим список реальных терминов, подгруженных из джсона
-                    Content = $"В теме найдено терминов: {selectedTopic.Terms.Count}\n\n" +
-                              string.Join("\n", selectedTopic.Terms.Select(t => $"- {t.Word}: {t.Definition}")),
-                    Answers = "Ответы для проверки"
+                    Grade = int.Parse(gradeItem.Tag.ToString()),
+                    Subject = subjectItem.Tag.ToString(),
+                    Topic = selectedTopic.Name,
+                    TaskType = taskTypeItem.Tag?.ToString() ?? "Matching", 
+                    VariantsCount = int.Parse(variantsItem.Content.ToString())
                 };
 
-                string tempPdfPath = Path.Combine(Path.GetTempPath(), "CurrentEducationalTask.pdf");
+                var generationService = new EducationalTaskGenerator.Didactic.TaskGenerationService(_dataRepository);
+                List<GeneratedTask> tasks = generationService.GenerateTasks(config);
+
+                if (tasks == null || tasks.Count == 0)
+                {
+                    MessageBox.Show("Не удалось сгенерировать задания. Проверьте количество терминов в теме", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                string tempPdfPath = Path.Combine(Path.GetTempPath(), $"CurrentEducationalTask_{DateTime.Now:HHmmssfff}.pdf");
                 IPdfExporter exporter = new EducationalTaskGenerator.Export.PdfExporter();
-                exporter.Export(task, tempPdfPath);
+
+                exporter.Export(tasks, tempPdfPath);
 
                 if (GeneratorPanel != null && PreviewPanel != null)
                 {
