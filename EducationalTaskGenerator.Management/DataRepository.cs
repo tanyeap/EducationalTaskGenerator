@@ -1,11 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text.Json;
-using EducationalTaskGenerator.Common.Interfaces;
+﻿using EducationalTaskGenerator.Common.Interfaces;
 using EducationalTaskGenerator.Common.Models;
+using System.Text.Json;
 
-namespace EducationalTaskGenerator.Managements
+namespace EducationalTaskGenerator.Management
 {
     public class DataRepository : IDataRepository
     {

@@ -6,6 +6,6 @@ namespace EducationalTaskGenerator.Common.Interfaces
     {
         List<Topic> GetTopics(int grade, string subject);
 
-        Topic LoadTopic(string path);
+        void SaveTopic(Topic topic);
     }
 }
