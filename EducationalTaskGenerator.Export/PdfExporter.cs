@@ -109,8 +109,12 @@ namespace EducationalTaskGenerator.Export
                                     card.Item().PaddingTop(10).Text(cluesText)
                                         .FontSize(10).LineHeight(1.2f);
                                 }
-                                else if (isMatching && TryParseMatchingColumns(task.Content, out var leftCol, out var rightCol))
+                                else if (task.MatchingLeftColumn != null && task.MatchingRightColumn != null &&
+                                    task.MatchingLeftColumn.Count > 0 && task.MatchingRightColumn.Count > 0)
                                 {
+                                    var leftCol = task.MatchingLeftColumn;
+                                    var rightCol = task.MatchingRightColumn;
+
                                     card.Item().PaddingTop(10).Table(table =>
                                     {
                                         table.ColumnsDefinition(columns =>
@@ -186,45 +190,6 @@ namespace EducationalTaskGenerator.Export
                 });
             })
             .GeneratePdf(filePath);
-        }
-
-        // для разбития "Соответствия" на левый (термины) и правый (опред) списки
-        private bool TryParseMatchingColumns(string content, out List<string> terms, out List<string> definitions)
-        {
-            terms = new List<string>();
-            definitions = new List<string>();
-
-            if (string.IsNullOrWhiteSpace(content))
-                return false;
-
-            var lines = content.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
-                               .Select(l => l.Trim())
-                               .ToList();
-
-            bool readingDefinitions = false;
-            foreach (var line in lines)
-            {
-                if (line.StartsWith("Термины", StringComparison.OrdinalIgnoreCase))
-                {
-                    readingDefinitions = false;
-                    continue;
-                }
-                if (line.StartsWith("Определения", StringComparison.OrdinalIgnoreCase))
-                {
-                    readingDefinitions = true;
-                    continue;
-                }
-
-                if (line.Length > 2 && char.IsLetter(line[0]) && (line[1] == '.' || line[1] == ')'))
-                {
-                    readingDefinitions = true;
-                }
-
-                if (readingDefinitions) definitions.Add(line);
-                else terms.Add(line);
-            }
-
-            return terms.Count > 0 && definitions.Count > 0;
         }
 
         private bool TryParseCrossword(string content, out List<List<bool>> grid, out string cluesText)
