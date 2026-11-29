@@ -43,13 +43,51 @@ namespace EducationalTaskGenerator.Didactic
                 throw new InvalidOperationException(
                     "Не удалось составить кроссворд: пересечения между словами не найдены.");
 
-            return new GeneratedTask
+            var task = new GeneratedTask
             {
                 Title = $"Кроссворд: {topic.Name}",
                 Instructions = "Прочитайте определения. Подберите к каждому подходящее слово и решите кроссворд.",
                 Content = RenderQuestion(placed), //сетка + вопросы
                 Answers = RenderAnswers(placed) //ответы
             };
+            //структур данные
+            if (placed.Count > 0)
+            {
+                //находим границы сетки
+                int minR = placed[0].Row;
+                int minC = placed[0].Col;
+                int maxR = 0;
+                int maxC = 0;
+
+                foreach (var p in placed)
+                {
+                    //мин
+                    if (p.Row < minR) minR = p.Row;
+                    if (p.Col < minC) minC = p.Col;
+                    //макс
+                    int lastRow, lastCol;
+                    if (p.Horizontal)
+                    {
+                        lastRow = p.Row;
+                        lastCol = p.Col + p.GridWord.Length - 1;
+                    }
+                    else
+                    {
+                        lastRow = p.Row + p.GridWord.Length - 1;
+                        lastCol = p.Col;
+                    }
+                    if (lastRow > maxR) maxR = lastRow;
+                    if (lastCol > maxC) maxC = lastCol;
+                }
+                int rows = maxR - minR + 1;
+                int cols = maxC - minC + 1;
+
+                //заполняем данные для экспорта
+                task.CrosswordGrid = BuildGridArray(placed, minR, minC, rows, cols);
+                task.HorizontalClues = BuildCluesList(placed, horizontal: true);
+                task.VerticalClues = BuildCluesList(placed, horizontal: false);
+            }
+            return task;
         }
 
         //одно слово в сетке
@@ -62,6 +100,42 @@ namespace EducationalTaskGenerator.Didactic
             public int Col;     
             public bool Horizontal;     //true - по горизонтали, false - по вертикали
             public int Number;     
+        }
+
+        //создаем матрицу для PDF
+        private static string?[,] BuildGridArray(List<PlacedWord> placed, int minR, int minC, int rows, int cols)
+        {
+            var grid = new string?[rows, cols];
+
+            //размечаем все клетки слов как пустые
+            foreach (var p in placed)
+            {
+                for (int i = 0; i < p.GridWord.Length; i++)
+                {
+                    int r = p.Horizontal ? p.Row : p.Row + i;
+                    int c = p.Horizontal ? p.Col + i : p.Col;
+                    grid[r - minR, c - minC] = "";
+                }
+            }
+            //затем проставляем номера в стартовые клетки
+            foreach (var p in placed)
+            {
+                grid[p.Row - minR, p.Col - minC] = p.Number.ToString();
+            }
+
+            return grid;
+        }
+
+        //собираем список вопросов 
+        private static List<string> BuildCluesList(List<PlacedWord> placed, bool horizontal)
+        {
+            var list = placed.Where(p => p.Horizontal == horizontal).OrderBy(p => p.Number).ToList();
+            var clues = new List<string>();
+            foreach (var p in list)
+            {
+                clues.Add($"{p.Number}. {p.Definition}");
+            }
+            return clues;
         }
 
         //построение сетки
@@ -366,13 +440,17 @@ namespace EducationalTaskGenerator.Didactic
                 sb.AppendLine($"{p.Number}. {p.Definition}");
         }
 
-        //ответы: номер, стрелка направления, слово, определение
+        //ответы: номер, направление, слово, определение
         private static string RenderAnswers(List<PlacedWord> placed)
         {
             var sb = new StringBuilder("Ответы:");
             sb.AppendLine();
             foreach (var p in placed.OrderBy(p => p.Number).ThenBy(p => !p.Horizontal))
-                sb.AppendLine($"{p.Number} {(p.Horizontal ? "→" : "↓")} {p.Word} — {p.Definition}");
+            {
+                //заменила стрелки на текст
+                string direction = p.Horizontal ? "(по горизонтали)" : "(по вертикали)";
+                sb.AppendLine($"{p.Number} {direction} {p.Word} — {p.Definition}");
+            }
             return sb.ToString();
         }
     }
