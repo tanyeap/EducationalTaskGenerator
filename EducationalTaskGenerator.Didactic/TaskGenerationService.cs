@@ -77,8 +77,8 @@ namespace EducationalTaskGenerator.Didactic
             if (string.Equals(type, "Crossword", StringComparison.OrdinalIgnoreCase))
                 return new CrosswordGenerator(_random);
 
-            //if (string.Equals(type, "Matching", StringComparison.OrdinalIgnoreCase))
-            //    return new MatchingGenerator(_random);
+            if (string.Equals(type, "Matching", StringComparison.OrdinalIgnoreCase))
+                return new MatchingGenerator(_random);
 
             if (string.Equals(type, "OddOneOut", StringComparison.OrdinalIgnoreCase))
                 return new OddOneOutGenerator(categoryWords, _random);
