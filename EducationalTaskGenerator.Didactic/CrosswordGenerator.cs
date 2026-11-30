@@ -29,6 +29,7 @@ namespace EducationalTaskGenerator.Didactic
             //берем понятия: не пустое и длина >=2 
             var terms = topic.Terms
                 .Where(t => !string.IsNullOrWhiteSpace(t.Word) && t.Word.Length >= 2)
+                .OrderBy(t => _random.Next()) //перемешиваем термины темы
                 .Take(MaxWords)
                 .ToList();
 
@@ -164,7 +165,7 @@ namespace EducationalTaskGenerator.Didactic
             //остальные по убыванию длины 
             var rest = terms
                 .Where(t => !ReferenceEquals(t, anchor))
-                .OrderByDescending(t => t.Word.Length)
+                .OrderByDescending(t => t.Word.Length + _random.Next(-2, 3)) //добавила случ разброс к длине слова при сортировке
                 .ToList();
 
             foreach (var t in rest)
@@ -203,6 +204,7 @@ namespace EducationalTaskGenerator.Didactic
             List<PlacedWord> placed,
             Dictionary<(int, int), char> cells)
         {
+            var candidates = new List<PlacedWord>();
             foreach (var anchor in placed) //перебираем все уже стоящие слова
             {
                 for (int i = 0; i < anchor.GridWord.Length; i++)
@@ -246,13 +248,32 @@ namespace EducationalTaskGenerator.Didactic
                         }
                         //проверяем, что слова не слипнутся
                         if (CanPlace(candidate, cells) && !HasSameDirectionOverlap(candidate, placed))
-                            return candidate;
+                        {
+                            candidates.Add(candidate);
+                        }
                     }
                 }
             }
-            return null;
-        }
+            if (candidates.Count == 0)
+                return null;
 
+            //cчитаем каких слов сейчас меньше(гориз или вертик)
+            int horizCount = 0;
+            int vertCount = 0;
+            foreach (var p in placed)
+            {
+                if (p.Horizontal) horizCount++;
+                else vertCount++;
+            }
+            bool preferHorizontal = horizCount <= vertCount;
+            foreach (var c in candidates) //cначала ищем вариант нужного направления для баланса
+            {
+                if (c.Horizontal == preferHorizontal)
+                    return c;
+            }
+            return candidates[0]; //если нет берем любой допустимый
+        }
+        
         //можно ли слово поставить в cells
         private static bool CanPlace(PlacedWord w, Dictionary<(int, int), char> cells)
         {
