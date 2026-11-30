@@ -3,7 +3,6 @@ using EducationalTaskGenerator.Common.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -32,57 +31,18 @@ namespace EducationalTaskGenerator.UI
                 ShowScreen(GeneratorPanel);
             };
 
-            GradeComboBox.SelectedIndex = 2;
-        }
-
-        // НА ВРЕМЯ читать напрямую из джсонов
-        private List<Topic> ReadTopicsDirectly(int grade, string subjectFolder)
-        {
-            var topics = new List<Topic>();
-            string folderPath = Path.Combine(_dataRootPath, $"{grade}_class", subjectFolder);
-
-            if (!Directory.Exists(folderPath))
-                return topics;
-
-            var options = new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            };
-
-            foreach (string file in Directory.GetFiles(folderPath, "*.json"))
-            {
-                try
-                {
-                    string json = File.ReadAllText(file);
-                    Topic topic = JsonSerializer.Deserialize<Topic>(json, options);
-
-                    if (topic != null)
-                    {
-                        if (string.IsNullOrWhiteSpace(topic.Name))
-                            topic.Name = Path.GetFileNameWithoutExtension(file);
-
-                        topics.Add(topic);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ошибка чтения файла {Path.GetFileName(file)}:\n{ex.Message}");
-                }
-            }
-
-            return topics;
+            GradeComboBox.SelectedIndex = 0;
         }
 
         private void GradeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (SubjectComboBox == null || TopicComboBox == null || string.IsNullOrEmpty(_dataRootPath))
+            if (SubjectComboBox == null || TopicComboBox == null || _dataRepository == null)
                 return;
 
             SubjectComboBox.Items.Clear();
             TopicComboBox.Items.Clear();
 
-            ComboBoxItem selectedGradeItem = GradeComboBox.SelectedItem as ComboBoxItem;
-            if (selectedGradeItem == null || selectedGradeItem.Tag == null)
+            if (GradeComboBox.SelectedItem is not ComboBoxItem selectedGradeItem || selectedGradeItem.Tag == null)
                 return;
 
             if (!int.TryParse(selectedGradeItem.Tag.ToString(), out int grade))
@@ -95,13 +55,10 @@ namespace EducationalTaskGenerator.UI
             foreach (string subjectDir in Directory.GetDirectories(gradeFolder))
             {
                 string folderName = Path.GetFileName(subjectDir);
-                string displayName = folderName;
-
-                List<Topic> topics = ReadTopicsDirectly(grade, folderName);
-                if (topics.Count > 0 && !string.IsNullOrWhiteSpace(topics[0].Subject))
-                {
-                    displayName = topics[0].Subject;
-                }
+                List<Topic> topics = _dataRepository.GetTopics(grade, folderName);
+                string displayName = topics.Count > 0 && !string.IsNullOrWhiteSpace(topics[0].Subject)
+                    ? topics[0].Subject
+                    : folderName;
 
                 SubjectComboBox.Items.Add(new ComboBoxItem
                 {
@@ -116,35 +73,31 @@ namespace EducationalTaskGenerator.UI
 
         private void SubjectComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (SubjectComboBox == null || TopicComboBox == null || GradeComboBox == null || string.IsNullOrEmpty(_dataRootPath))
+            if (SubjectComboBox == null || TopicComboBox == null || GradeComboBox == null || _dataRepository == null)
                 return;
 
             TopicComboBox.Items.Clear();
 
-            ComboBoxItem gradeItem = GradeComboBox.SelectedItem as ComboBoxItem;
-            if (gradeItem == null || gradeItem.Tag == null || !int.TryParse(gradeItem.Tag.ToString(), out int grade))
+            if (GradeComboBox.SelectedItem is not ComboBoxItem gradeItem ||
+                gradeItem.Tag == null ||
+                !int.TryParse(gradeItem.Tag.ToString(), out int grade))
                 return;
 
-            ComboBoxItem subjectItem = SubjectComboBox.SelectedItem as ComboBoxItem;
-            if (subjectItem == null || subjectItem.Tag == null)
+            if (SubjectComboBox.SelectedItem is not ComboBoxItem subjectItem || subjectItem.Tag == null)
                 return;
 
-            string subjectFolder = subjectItem.Tag.ToString();
+            string subjectFolder = subjectItem.Tag.ToString()!;
+            List<Topic> topics = _dataRepository.GetTopics(grade, subjectFolder);
 
-            List<Topic> topics = ReadTopicsDirectly(grade, subjectFolder);
-
-            if (topics != null)
+            foreach (Topic topic in topics)
             {
-                foreach (Topic topic in topics)
+                if (topic != null)
                 {
-                    if (topic != null)
+                    TopicComboBox.Items.Add(new ComboBoxItem
                     {
-                        TopicComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = string.IsNullOrWhiteSpace(topic.Name) ? "Без названия" : topic.Name,
-                            Tag = topic
-                        });
-                    }
+                        Content = string.IsNullOrWhiteSpace(topic.Name) ? "Без названия" : topic.Name,
+                        Tag = topic
+                    });
                 }
             }
 
@@ -237,18 +190,25 @@ namespace EducationalTaskGenerator.UI
                     TaskTypeComboBox.SelectedItem is not ComboBoxItem taskTypeItem ||
                     VariantsTextBox.SelectedItem is not ComboBoxItem variantsItem)
                 {
-                    MessageBox.Show("Пожалуйста, заполните все параметры генерации", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Пожалуйста, заполните все параметры генерации",
+                        "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
+
+                var dialog = new StudentsCountDialog { Owner = this };
+                if (dialog.ShowDialog() != true)
+                    return;
+
+                int studentsCount = dialog.StudentsCount;
 
                 // настройки
                 var config = new TaskConfiguration
                 {
-                    Grade = int.Parse(gradeItem.Tag.ToString()),
-                    Subject = subjectItem.Tag.ToString(),
+                    Grade = int.Parse(gradeItem.Tag!.ToString()!),
+                    Subject = subjectItem.Tag!.ToString()!,
                     Topic = selectedTopic.Name,
-                    TaskType = taskTypeItem.Tag?.ToString() ?? "Matching", 
-                    VariantsCount = int.Parse(variantsItem.Content.ToString())
+                    TaskType = taskTypeItem.Tag?.ToString() ?? "Matching",
+                    VariantsCount = int.Parse(variantsItem.Content!.ToString()!)
                 };
 
                 var generationService = new EducationalTaskGenerator.Didactic.TaskGenerationService(_dataRepository);
@@ -256,26 +216,42 @@ namespace EducationalTaskGenerator.UI
 
                 if (tasks == null || tasks.Count == 0)
                 {
-                    MessageBox.Show("Не удалось сгенерировать задания. Проверьте количество терминов в теме", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show("Не удалось сгенерировать задания. Проверьте количество терминов в теме",
+                        "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
-                string tempPdfPath = Path.Combine(Path.GetTempPath(), $"CurrentEducationalTask_{DateTime.Now:HHmmssfff}.pdf");
-                IPdfExporter exporter = new EducationalTaskGenerator.Export.PdfExporter();
+                tasks = ExpandTasksForClass(tasks, studentsCount);
 
+                string tempPdfPath = Path.Combine(Path.GetTempPath(),
+                    $"CurrentEducationalTask_{DateTime.Now:HHmmssfff}.pdf");
+
+                IPdfExporter exporter = new EducationalTaskGenerator.Export.PdfExporter();
                 exporter.Export(tasks, tempPdfPath);
 
                 if (GeneratorPanel != null && PreviewPanel != null)
                 {
                     GeneratorPanel.Visibility = Visibility.Collapsed;
                     PreviewPanel.Visibility = Visibility.Visible;
-                    PreviewPanel.LoadPdf(tempPdfPath);
                 }
+
+                PreviewPanel.LoadPdf(tempPdfPath);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка при генерации задания:\n{ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Ошибка при генерации задания:\n{ex.Message}",
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private static List<GeneratedTask> ExpandTasksForClass(List<GeneratedTask> baseTasks, int targetCount)
+        {
+            var expanded = new List<GeneratedTask>(targetCount);
+            for (int i = 0; i < targetCount; i++)
+            {
+                expanded.Add(baseTasks[i % baseTasks.Count]);
+            }
+            return expanded;
         }
 
         private void ShowScreen(UIElement screenToShow)
@@ -294,6 +270,9 @@ namespace EducationalTaskGenerator.UI
         private void NavGenerator_Checked(object sender, RoutedEventArgs e)
         {
             ShowScreen(GeneratorPanel);
+
+            if (SubjectComboBox?.SelectedItem != null)
+                SubjectComboBox_SelectionChanged(SubjectComboBox, null!);
         }
 
         private void NavData_Checked(object sender, RoutedEventArgs e)

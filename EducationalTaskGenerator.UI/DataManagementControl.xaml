@@ -87,41 +87,36 @@
                     <TextBlock Text="Предмет" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextColor}"/>
                     <ComboBox x:Name="SubjectComboBox" Grid.Row="1" Grid.Column="1" Height="32" VerticalContentAlignment="Center"/>
 
-                    <TextBlock Text="Тема" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextColor}"/>
-                    <Grid Grid.Row="2" Grid.Column="1">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="120"/>
-                        </Grid.ColumnDefinitions>
-                        <ComboBox x:Name="TopicComboBox" Grid.Column="0" Height="32"
-                            VerticalContentAlignment="Center" Margin="0,0,10,0"
-                            SelectionChanged="TopicComboBox_SelectionChanged"/>
-                        <Button x:Name="CreateTopicButton" Grid.Column="1" Content="Добавить тему"
-                            Background="{DynamicResource SidebarBgColor}"
-                            Foreground="{DynamicResource PrimaryColor}" BorderThickness="0"
-                            Cursor="Hand" FontWeight="SemiBold"
-                            Click="CreateTopicButton_Click">
-                        </Button>
-                    </Grid>
+                    <TextBlock Text="Тема" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center"
+                        FontSize="13" Foreground="{DynamicResource TextColor}"/>
+                    <ComboBox x:Name="TopicComboBox" Grid.Row="2" Grid.Column="1" Height="32"
+                        VerticalContentAlignment="Center"
+                        SelectionChanged="TopicComboBox_SelectionChanged"/>
 
-                    <StackPanel x:Name="NewTopicPanel" Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed" Margin="0,8,0,0">
-                        <TextBox x:Name="NewTopicTextBox" Width="280" Height="32" VerticalContentAlignment="Center" Padding="8,0" 
-                                 Margin="0,0,10,0" Style="{StaticResource PlaceholderTextBoxStyle}" Tag="Название новой темы..."/>
-                        <Button Content="Сохранить" Height="32" Width="95" Foreground="White" Background="{DynamicResource PrimaryColor}" 
-                                BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" Click="SaveNewTopicButton_Click">
-                            <Button.Resources>
-                                <Style TargetType="Border">
-                                    <Setter Property="CornerRadius" Value="6"/>
-                                </Style>
-                            </Button.Resources>
-                        </Button>
+                    <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,8,0,0">
+                        <Button x:Name="CreateTopicButton" Content="Добавить новую тему"
+                            HorizontalAlignment="Left" Padding="12,6"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Click="CreateTopicButton_Click"/>
+
+                        <StackPanel x:Name="NewTopicPanel" Orientation="Horizontal" Visibility="Collapsed">
+                            <TextBox x:Name="NewTopicTextBox" Width="280" Height="32"
+                                Margin="0,0,10,0" Style="{StaticResource PlaceholderTextBoxStyle}"
+                                Tag="Название новой темы..."/>
+                            <Button Content="ОК" Height="32" Padding="16,0"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Click="SaveNewTopicButton_Click"/>
+                            <Button Content="Отмена" Height="32" Padding="12,0" Margin="8,0,0,0"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Click="CancelNewTopicButton_Click"/>
+                        </StackPanel>
                     </StackPanel>
                 </Grid>
             </StackPanel>
         </Border>
 
         <Border Grid.Row="2" Background="{DynamicResource CardBgColor}" CornerRadius="10" Padding="20,16" 
-                Effect="{DynamicResource CardShadow}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
+            Effect="{DynamicResource CardShadow}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -132,13 +127,17 @@
 
                 <TextBlock x:Name="TermsHeaderTextBlock" Grid.Row="0" Text="Термины и определения" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextColor}" Margin="0,0,0,10"/>
 
-                <ListView x:Name="TermsListView" Grid.Row="1" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
-                    Margin="0,0,0,12" Background="{DynamicResource CardBgColor}" Foreground="{DynamicResource TextColor}"
+                <ListView x:Name="TermsListView" Grid.Row="1"
+                    ItemContainerStyle="{StaticResource ThemedListViewItemStyle}"
+                    BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
+                    Margin="0,12,0,12" Background="{DynamicResource CardBgColor}"
+                    Foreground="{DynamicResource TextColor}"
                     ScrollViewer.VerticalScrollBarVisibility="Auto"
                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                    SelectionChanged="TermsListView_SelectionChanged">
+                    SelectionChanged="TermsListView_SelectionChanged"
+                    SizeChanged="TermsListView_SizeChanged">
                     <ListView.View>
-                        <GridView>
+                        <GridView ColumnHeaderContainerStyle="{StaticResource ThemedGridViewHeaderStyle}">
                             <GridViewColumn Header="Термин" Width="180">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
@@ -146,7 +145,7 @@
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            <GridViewColumn Header="Определение" Width="530">
+                            <GridViewColumn x:Name="DefinitionColumn" Header="Определение" Width="530">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Definition}" TextWrapping="Wrap" Margin="0,4"/>
@@ -155,11 +154,6 @@
                             </GridViewColumn>
                         </GridView>
                     </ListView.View>
-                    <ListView.Resources>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="6"/>
-                        </Style>
-                    </ListView.Resources>
                 </ListView>
 
                 <Grid Grid.Row="2" Margin="0,0,0,12">
@@ -175,28 +169,15 @@
                     <TextBox x:Name="NewTermDefTextBox" Grid.Column="1" Margin="0,0,10,0"
                         Tag="Определение..." Style="{StaticResource PlaceholderTextBoxStyle}"/>
 
-                    <Button x:Name="SaveTermButton" Grid.Column="2" Content="Добавить" Height="34" Margin="0,0,8,0"
-                        Background="{DynamicResource SidebarBgColor}"
-                        Foreground="{DynamicResource PrimaryColor}" BorderThickness="0"
-                        Cursor="Hand" FontWeight="SemiBold" Click="AddTermButton_Click">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="6"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
+                    <Button x:Name="SaveTermButton" Grid.Column="2" Content="Добавить"
+                        Height="34" Margin="0,0,8,0"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Click="AddTermButton_Click"/>
 
-                    <Button x:Name="DeleteTermButton" Grid.Column="3" Content="Удалить" Height="34"
-                        Background="{DynamicResource SidebarBgColor}"
-                        Foreground="#D9534F" BorderThickness="0"
-                        Cursor="Hand" FontWeight="SemiBold" IsEnabled="False"
-                        Click="DeleteTermButton_Click">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="6"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
+                    <Button x:Name="DeleteTermButton" Grid.Column="3" Content="Удалить"
+                        Height="34" IsEnabled="False"
+                        Style="{StaticResource DangerButtonStyle}"
+                        Click="DeleteTermButton_Click"/>
                 </Grid>
 
                 <Button Grid.Row="3" Content="Сохранить изменения в файл" Height="42" Foreground="White"

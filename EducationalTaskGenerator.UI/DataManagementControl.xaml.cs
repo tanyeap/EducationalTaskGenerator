@@ -130,9 +130,17 @@ namespace EducationalTaskGenerator.UI
 
         private void CreateTopicButton_Click(object sender, RoutedEventArgs e)
         {
+            CreateTopicButton.Visibility = Visibility.Collapsed;
             NewTopicPanel.Visibility = Visibility.Visible;
             NewTopicTextBox.Text = "";
             NewTopicTextBox.Focus();
+        }
+
+        private void CancelNewTopicButton_Click(object sender, RoutedEventArgs e)
+        {
+            NewTopicTextBox.Text = "";
+            NewTopicPanel.Visibility = Visibility.Collapsed;
+            CreateTopicButton.Visibility = Visibility.Visible;
         }
 
         private void SaveNewTopicButton_Click(object sender, RoutedEventArgs e)
@@ -167,6 +175,7 @@ namespace EducationalTaskGenerator.UI
             MessageBox.Show($"Тема '{newTopicName}' создана в памяти. Добавьте термины и сохраните изменения",
                 "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
             NewTopicPanel.Visibility = Visibility.Collapsed;
+            CreateTopicButton.Visibility = Visibility.Visible;
         }
 
         private void TermsListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -288,6 +297,12 @@ namespace EducationalTaskGenerator.UI
             }
         }
 
-
+        private void TermsListView_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (DefinitionColumn != null && TermsListView.ActualWidth > 210)
+            {
+                DefinitionColumn.Width = TermsListView.ActualWidth - 180 - 25;
+            }
+        }
     }
 }

@@ -6,9 +6,15 @@
         xmlns:local="clr-namespace:EducationalTaskGenerator.UI"
         mc:Ignorable="d"
         Title="Учебный конструктор" Height="700" Width="1000"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI"
         FontSize="14" Foreground="{DynamicResource TextColor}">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      ResizeBorderThickness="6"
+                      CornerRadius="12"
+                      GlassFrameThickness="0"/>
+    </WindowChrome.WindowChrome>
     <Border Background="{DynamicResource BgColor}" CornerRadius="12" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
