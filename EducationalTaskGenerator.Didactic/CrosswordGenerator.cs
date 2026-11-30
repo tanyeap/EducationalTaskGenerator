@@ -11,7 +11,7 @@ namespace EducationalTaskGenerator.Didactic
     public sealed class CrosswordGenerator : ITaskGenerator
     {
         private const int MinWords = 3;
-        private const int MaxWords = 12;  //>слов нельзя
+        private const int MaxWords = 8;  //>слов нельзя
 
         private const int AnchorPool = 3; //из 3 самых длинных слов выбираем 1
         private readonly Random _random;
