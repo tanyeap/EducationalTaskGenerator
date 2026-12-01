@@ -6,48 +6,6 @@
              xmlns:local="clr-namespace:EducationalTaskGenerator.UI"
              mc:Ignorable="d" 
              Background="Transparent" FontFamily="Segoe UI">
-
-    <UserControl.Resources>
-        <Style x:Key="PlaceholderTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="34"/>
-            <Setter Property="Background" Value="{DynamicResource CardBgColor}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border Background="{TemplateBinding Background}" 
-                                BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="1" 
-                                CornerRadius="6">
-                            <Grid>
-                                <TextBlock x:Name="PlaceholderText" 
-                                           Text="{TemplateBinding Tag}" 
-                                           Foreground="{DynamicResource TextMutedColor}" 
-                                           VerticalAlignment="Center" 
-                                           Margin="10,0,10,0" 
-                                           IsHitTestVisible="False" 
-                                           Visibility="Collapsed"/>
-                                <ScrollViewer x:Name="PART_ContentHost" 
-                                              VerticalAlignment="Center" 
-                                              Margin="8,0,8,0"/>
-                            </Grid>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="Text" Value="">
-                                <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="PlaceholderText" Property="Visibility" Value="Collapsed"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </UserControl.Resources>
-
     <Grid Margin="25,10,25,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -62,10 +20,24 @@
 
         <Border Grid.Row="1" Background="{DynamicResource CardBgColor}" CornerRadius="10" Padding="20,16" Effect="{DynamicResource CardShadow}" Margin="0,0,0,12" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
             <StackPanel>
-                <TextBlock Text="Навигация по справочнику" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextColor}" Margin="0,0,0,12"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBlock Text="Навигация по справочнику" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextColor}" VerticalAlignment="Center"/>
+                    <Border Style="{StaticResource HelpBadgeStyle}">
+                        <Border.ToolTip>
+                            <ToolTip MaxWidth="340">
+                                <TextBlock TextWrapping="Wrap">
+                                    Выберите класс, предмет и тему, чтобы просмотреть или отредактировать её список слов. 
+                                    Чтобы создать свой раздел, нажмите «Добавить новую тему» ниже.
+                                </TextBlock>
+                            </ToolTip>
+                        </Border.ToolTip>
+                        <TextBlock Text="?" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </StackPanel>
+
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="115"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -87,8 +59,20 @@
                     <TextBlock Text="Предмет" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextColor}"/>
                     <ComboBox x:Name="SubjectComboBox" Grid.Row="1" Grid.Column="1" Height="32" VerticalContentAlignment="Center"/>
 
-                    <TextBlock Text="Тема" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center"
-                        FontSize="13" Foreground="{DynamicResource TextColor}"/>
+                    <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Тема" FontSize="13" Foreground="{DynamicResource TextColor}" VerticalAlignment="Center"/>
+                        <Border Style="{StaticResource HelpBadgeStyle}">
+                            <Border.ToolTip>
+                                <ToolTip MaxWidth="320">
+                                    <TextBlock TextWrapping="Wrap">
+                                        Выберите существующую тему из списка или создайте новую кнопкой ниже. 
+                                        Новая тема появится в «Генераторе заданий» сразу после сохранения.
+                                    </TextBlock>
+                                </ToolTip>
+                            </Border.ToolTip>
+                            <TextBlock Text="?" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
                     <ComboBox x:Name="TopicComboBox" Grid.Row="2" Grid.Column="1" Height="32"
                         VerticalContentAlignment="Center"
                         SelectionChanged="TopicComboBox_SelectionChanged"/>
@@ -98,7 +82,6 @@
                             HorizontalAlignment="Left" Padding="12,6"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Click="CreateTopicButton_Click"/>
-
                         <StackPanel x:Name="NewTopicPanel" Orientation="Horizontal" Visibility="Collapsed">
                             <TextBox x:Name="NewTopicTextBox" Width="280" Height="32"
                                 Margin="0,0,10,0" Style="{StaticResource PlaceholderTextBoxStyle}"
@@ -125,12 +108,26 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock x:Name="TermsHeaderTextBlock" Grid.Row="0" Text="Термины и определения" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextColor}" Margin="0,0,0,10"/>
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock x:Name="TermsHeaderTextBlock" Text="Термины и определения" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextColor}" VerticalAlignment="Center"/>
+                    <Border Style="{StaticResource HelpBadgeStyle}">
+                        <Border.ToolTip>
+                            <ToolTip MaxWidth="360">
+                                <TextBlock TextWrapping="Wrap">
+                                    • Чтобы изменить или удалить термин, нажмите на нужную строку в таблице.
+                                    &#x0a;• Для задания «Соответствие» нужно минимум 2 термина в теме, для «Кроссворда» — от 3 слов с общими буквами.
+                                    &#x0a;• После всех правок обязательно нажмите «Сохранить изменения в файл».
+                                </TextBlock>
+                            </ToolTip>
+                        </Border.ToolTip>
+                        <TextBlock Text="?" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </StackPanel>
 
                 <ListView x:Name="TermsListView" Grid.Row="1"
                     ItemContainerStyle="{StaticResource ThemedListViewItemStyle}"
                     BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
-                    Margin="0,12,0,12" Background="{DynamicResource CardBgColor}"
+                    Margin="0,8,0,12" Background="{DynamicResource CardBgColor}"
                     Foreground="{DynamicResource TextColor}"
                     ScrollViewer.VerticalScrollBarVisibility="Auto"
                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -162,22 +159,33 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="105"/>
                         <ColumnDefinition Width="95"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <TextBox x:Name="NewTermWordTextBox" Grid.Column="0" Margin="0,0,10,0"
                         Tag="Слово..." Style="{StaticResource PlaceholderTextBoxStyle}"/>
                     <TextBox x:Name="NewTermDefTextBox" Grid.Column="1" Margin="0,0,10,0"
                         Tag="Определение..." Style="{StaticResource PlaceholderTextBoxStyle}"/>
-
                     <Button x:Name="SaveTermButton" Grid.Column="2" Content="Добавить"
                         Height="34" Margin="0,0,8,0"
                         Style="{StaticResource SecondaryButtonStyle}"
                         Click="AddTermButton_Click"/>
-
                     <Button x:Name="DeleteTermButton" Grid.Column="3" Content="Удалить"
                         Height="34" IsEnabled="False"
                         Style="{StaticResource DangerButtonStyle}"
                         Click="DeleteTermButton_Click"/>
+
+                    <Border Grid.Column="4" Style="{StaticResource HelpBadgeStyle}" Margin="8,0,0,0">
+                        <Border.ToolTip>
+                            <ToolTip MaxWidth="340">
+                                <TextBlock TextWrapping="Wrap">
+                                    Введите слово (без лишних пробелов) и его определение, затем нажмите «Добавить». 
+                                    Для кроссворда лучше указывать существительные в именительном падеже и не повторять само слово в тексте определения.
+                                </TextBlock>
+                            </ToolTip>
+                        </Border.ToolTip>
+                        <TextBlock Text="?" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
                 </Grid>
 
                 <Button Grid.Row="3" Content="Сохранить изменения в файл" Height="42" Foreground="White"

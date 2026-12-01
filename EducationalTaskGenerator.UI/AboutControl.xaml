@@ -1,73 +1,96 @@
 ﻿<UserControl x:Class="EducationalTaskGenerator.UI.AboutControl"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:EducationalTaskGenerator.UI"
-             mc:Ignorable="d" 
-             Background="Transparent" FontFamily="Segoe UI">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="30">
-        <StackPanel MaxWidth="800" HorizontalAlignment="Left">
-
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+            xmlns:local="clr-namespace:EducationalTaskGenerator.UI"
+            mc:Ignorable="d" 
+            Background="Transparent" FontFamily="Segoe UI">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="30,15,30,30">
+        <StackPanel MaxWidth="1050" HorizontalAlignment="Stretch">
             <TextBlock Text="О программе" 
-                   FontSize="28" 
-                   FontWeight="Bold" 
-                   Foreground="{DynamicResource TextColor}"/>
-            <TextBlock Text="Инструкция для учителя по работе с учебным конструктором" 
-                   FontSize="14" 
-                   Foreground="{DynamicResource TextMutedColor}" 
-                   Margin="0,5,0,20"/>
+                  FontSize="{DynamicResource TitleFontSize}" 
+                  FontWeight="Bold" 
+                  Foreground="{DynamicResource TextColor}"/>
+            <TextBlock Text="Справочное руководство учителя по работе с учебным конструктором" 
+                  FontSize="{DynamicResource BaseFontSize}" 
+                  Foreground="{DynamicResource TextMutedColor}" 
+                  Margin="0,5,0,20"/>
 
-            <Border Background="{DynamicResource CardBgColor}" CornerRadius="12" Padding="30" Effect="{DynamicResource CardShadow}">
+            <Border Background="{DynamicResource CardBgColor}" CornerRadius="12" Padding="28" Effect="{DynamicResource CardShadow}" Margin="0,0,0,18" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Краткая инструкция для учителя" 
-                           FontSize="18" 
-                           FontWeight="SemiBold" 
-                           Foreground="{DynamicResource TextColor}" 
-                           Margin="0,0,0,25"/>
+                    <TextBlock Text="Как работать с конструктором" 
+                          FontSize="{DynamicResource SectionFontSize}" 
+                          FontWeight="SemiBold" 
+                          Foreground="{DynamicResource TextColor}" 
+                          Margin="0,0,0,20"/>
 
-                    <TextBlock Text="Шаг 1: Подготовка учебной базы" 
-                           FontSize="15" 
-                           FontWeight="Bold" 
-                           Foreground="{DynamicResource TextColor}" 
-                           Margin="0,0,0,5"/>
-                    <TextBlock Text="Перейдите во вкладку «Управление данными». Здесь вы можете просматривать существующие классы, предметы и темы, а также добавлять новые темы и термины с определениями. Вся информация сохраняется в JSON-файлах." 
-                           FontSize="14" 
-                           TextWrapping="Wrap" 
-                           Foreground="{DynamicResource TextMutedColor}" 
-                           Margin="0,0,0,20"/>
+                    <TextBlock Text="Шаг 1. Пополнение учебной базы" 
+                          FontSize="{DynamicResource SubheaderFontSize}" 
+                          FontWeight="Bold" 
+                          Foreground="{DynamicResource PrimaryColor}" 
+                          Margin="0,0,0,4"/>
+                    <TextBlock Text="Во вкладке «Управление данными» вы можете просматривать готовые темы по классам (1–4) и предметам, а также добавлять собственные темы, понятия и определения. Чтобы изменить или удалить термин, нажмите на него в таблице и не забудьте нажать «Сохранить изменения в файл»." 
+                          FontSize="{DynamicResource BaseFontSize}" 
+                          TextWrapping="Wrap" 
+                          Foreground="{DynamicResource TextMutedColor}" 
+                          Margin="0,0,0,18"/>
 
-                    <TextBlock Text="Шаг 2: Настройка задания" 
-                           FontSize="15" 
-                           FontWeight="Bold" 
-                           Foreground="{DynamicResource TextColor}" 
-                           Margin="0,0,0,5"/>
-                    <TextBlock Text="Перейдите во вкладку «Генератор заданий». Выберите нужный класс, предмет и тему урока. Укажите вид задания (например, соответствие, кроссворд или найди лишнее) и выберите желаемое количество вариантов." 
-                           FontSize="14" 
-                           TextWrapping="Wrap" 
-                           Foreground="{DynamicResource TextMutedColor}" 
-                           Margin="0,0,0,20"/>
+                    <TextBlock Text="Шаг 2. Выбор параметров задания" 
+                          FontSize="{DynamicResource SubheaderFontSize}" 
+                          FontWeight="Bold" 
+                          Foreground="{DynamicResource PrimaryColor}" 
+                          Margin="0,0,0,4"/>
+                    <TextBlock Text="Во вкладке «Генератор заданий» выберите класс, предмет, тему урока, формат карточки и количество вариантов (от 1 до 3), после чего нажмите «Сгенерировать»." 
+                          FontSize="{DynamicResource BaseFontSize}" 
+                          TextWrapping="Wrap" 
+                          Foreground="{DynamicResource TextMutedColor}" 
+                          Margin="0,0,0,18"/>
 
-                    <TextBlock Text="Шаг 3: Генерация и предпросмотр" 
-                           FontSize="15" 
-                           FontWeight="Bold" 
-                           Foreground="{DynamicResource TextColor}" 
-                           Margin="0,0,0,5"/>
-                    <TextBlock Text="Нажмите кнопку «Сгенерировать». Программа создаст готовый документ, и вы сразу увидите его на экране предпросмотра. Оттуда его можно сохранить в формате PDF." 
-                           FontSize="14" 
-                           TextWrapping="Wrap" 
-                           Foreground="{DynamicResource TextMutedColor}" 
-                           Margin="0,0,0,10"/>
+                    <TextBlock Text="Шаг 3. Раздача на класс и экспорт в PDF" 
+                          FontSize="{DynamicResource SubheaderFontSize}" 
+                          FontWeight="Bold" 
+                          Foreground="{DynamicResource PrimaryColor}" 
+                          Margin="0,0,0,4"/>
+                    <TextBlock Text="В появившемся окне укажите количество учеников в классе (от 1 до 100) — карточки выбранных вариантов равномерно распределятся по списку. При необходимости отметьте пункт «Добавить лист с ключами для учителя», проверьте документ на экране предпросмотра и сохраните его в PDF для печати." 
+                          FontSize="{DynamicResource BaseFontSize}" 
+                          TextWrapping="Wrap" 
+                          Foreground="{DynamicResource TextMutedColor}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource CardBgColor}" CornerRadius="12" Padding="28" Effect="{DynamicResource CardShadow}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Виды дидактических заданий" 
+                          FontSize="{DynamicResource SectionFontSize}" 
+                          FontWeight="SemiBold" 
+                          Foreground="{DynamicResource TextColor}" 
+                          Margin="0,0,0,16"/>
+
+                    <TextBlock FontSize="{DynamicResource BaseFontSize}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedColor}" Margin="0,0,0,10">
+                        <Run Text="• Соответствие: " FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <Run Text="таблица из двух колонок с понятиями и определениями в перемешанном порядке (требуется от 2 терминов в теме)."/>
+                    </TextBlock>
+
+                    <TextBlock FontSize="{DynamicResource BaseFontSize}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedColor}" Margin="0,0,0,10">
+                        <Run Text="• Кроссворд: " FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <Run Text="сетка пересекающихся слов со списком вопросов по горизонтали и вертикали (требуется от 3 слов с общими буквами)."/>
+                    </TextBlock>
+
+                    <TextBlock FontSize="{DynamicResource BaseFontSize}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedColor}">
+                        <Run Text="• Найди лишнее: " FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <Run Text="ряды из четырёх понятий, где три слова объединены общей темой, а четвёртое относится к другому разделу."/>
+                    </TextBlock>
                 </StackPanel>
             </Border>
 
             <TextBlock Text="Желаем успешной и продуктивной работы!" 
-                   FontSize="14" 
-                   FontStyle="Italic"
-                   TextWrapping="Wrap" 
-                   Foreground="{DynamicResource TextMutedColor}" 
-                   Margin="0,25,0,0"
-                   HorizontalAlignment="Center"/>
+                  FontSize="{DynamicResource BaseFontSize}" 
+                  FontStyle="Italic"
+                  TextWrapping="Wrap" 
+                  Foreground="{DynamicResource TextMutedColor}" 
+                  Margin="0,20,0,10"
+                  HorizontalAlignment="Center"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

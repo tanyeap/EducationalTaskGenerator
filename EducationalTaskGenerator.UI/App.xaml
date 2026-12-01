@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:EducationalTaskGenerator.UI"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <SolidColorBrush x:Key="BgColor" Color="#F2F5FA"/>
@@ -12,8 +13,12 @@
         <SolidColorBrush x:Key="TextColor" Color="#1C1E23"/>
         <SolidColorBrush x:Key="TextMutedColor" Color="#7A8499"/>
         <SolidColorBrush x:Key="BorderColor" Color="#D0D5E0"/>
-
         <DropShadowEffect x:Key="CardShadow" BlurRadius="15" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.1"/>
+
+        <sys:Double x:Key="BaseFontSize">14</sys:Double>
+        <sys:Double x:Key="SubheaderFontSize">15</sys:Double>
+        <sys:Double x:Key="SectionFontSize">18</sys:Double>
+        <sys:Double x:Key="TitleFontSize">28</sys:Double>
 
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
@@ -47,7 +52,6 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="#15888888"/>
                             </Trigger>
-                            
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="{DynamicResource ActiveItemColor}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}"/>
@@ -197,6 +201,25 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <Style x:Key="HelpBadgeStyle" TargetType="Border">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Background" Value="{DynamicResource ActiveItemColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Help"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="150"/>
+            <Setter Property="ToolTipService.ShowDuration" Value="20000"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryColor}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </Application.Resources>
 </Application>

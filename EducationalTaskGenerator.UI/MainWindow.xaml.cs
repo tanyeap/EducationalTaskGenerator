@@ -166,29 +166,35 @@ namespace EducationalTaskGenerator.UI
 
         private void DecreaseFontButton_Click(object sender, RoutedEventArgs e)
         {
-            this.FontSize = Math.Max(12, this.FontSize - 2);
+            UpdateAppFontSize(Math.Max(12, this.FontSize - 2));
         }
 
         private void NormalFontButton_Click(object sender, RoutedEventArgs e)
         {
-            this.FontSize = 14;
+            UpdateAppFontSize(14);
         }
 
         private void IncreaseFontButton_Click(object sender, RoutedEventArgs e)
         {
-            this.FontSize = Math.Min(20, this.FontSize + 2);
+            UpdateAppFontSize(Math.Min(20, this.FontSize + 2));
+        }
+
+        private void UpdateAppFontSize(double baseSize)
+        {
+            this.FontSize = baseSize;
+            double delta = baseSize - 14;
+            var res = Application.Current.Resources;
+            res["BaseFontSize"] = 14 + delta;
+            res["SubheaderFontSize"] = 15 + delta;
+            res["SectionFontSize"] = 18 + delta;
+            res["TitleFontSize"] = 28 + delta;
         }
 
         private void GenerateButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                if (GradeComboBox.SelectedItem is not ComboBoxItem gradeItem ||
-                    SubjectComboBox.SelectedItem is not ComboBoxItem subjectItem ||
-                    TopicComboBox.SelectedItem is not ComboBoxItem topicItem ||
-                    topicItem.Tag is not Topic selectedTopic ||
-                    TaskTypeComboBox.SelectedItem is not ComboBoxItem taskTypeItem ||
-                    VariantsTextBox.SelectedItem is not ComboBoxItem variantsItem)
+                if (!TryBuildConfiguration(out TaskConfiguration config))
                 {
                     MessageBox.Show("Пожалуйста, заполните все параметры генерации",
                         "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -199,49 +205,59 @@ namespace EducationalTaskGenerator.UI
                 if (dialog.ShowDialog() != true)
                     return;
 
-                int studentsCount = dialog.StudentsCount;
-
-                // настройки
-                var config = new TaskConfiguration
-                {
-                    Grade = int.Parse(gradeItem.Tag!.ToString()!),
-                    Subject = subjectItem.Tag!.ToString()!,
-                    Topic = selectedTopic.Name,
-                    TaskType = taskTypeItem.Tag?.ToString() ?? "Matching",
-                    VariantsCount = int.Parse(variantsItem.Content!.ToString()!)
-                };
-
-                var generationService = new EducationalTaskGenerator.Didactic.TaskGenerationService(_dataRepository);
-                List<GeneratedTask> tasks = generationService.GenerateTasks(config);
-
-                if (tasks == null || tasks.Count == 0)
-                {
-                    MessageBox.Show("Не удалось сгенерировать задания. Проверьте количество терминов в теме",
-                        "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
-                }
-
-                tasks = ExpandTasksForClass(tasks, studentsCount);
-
-                string tempPdfPath = Path.Combine(Path.GetTempPath(),
-                    $"CurrentEducationalTask_{DateTime.Now:HHmmssfff}.pdf");
-
-                IPdfExporter exporter = new EducationalTaskGenerator.Export.PdfExporter();
-                exporter.Export(tasks, tempPdfPath);
-
-                if (GeneratorPanel != null && PreviewPanel != null)
-                {
-                    GeneratorPanel.Visibility = Visibility.Collapsed;
-                    PreviewPanel.Visibility = Visibility.Visible;
-                }
-
-                PreviewPanel.LoadPdf(tempPdfPath);
+                GenerateAndExportPdf(config, dialog.StudentsCount, dialog.IncludeAnswers);
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Ошибка при генерации задания:\n{ex.Message}",
                     "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private bool TryBuildConfiguration(out TaskConfiguration config)
+        {
+            config = null;
+            if (GradeComboBox.SelectedItem is not ComboBoxItem gradeItem ||
+                SubjectComboBox.SelectedItem is not ComboBoxItem subjectItem ||
+                TopicComboBox.SelectedItem is not ComboBoxItem topicItem ||
+                topicItem.Tag is not Topic selectedTopic ||
+                TaskTypeComboBox.SelectedItem is not ComboBoxItem taskTypeItem ||
+                VariantsTextBox.SelectedItem is not ComboBoxItem variantsItem)
+            {
+                return false;
+            }
+
+            config = new TaskConfiguration
+            {
+                Grade = int.Parse(gradeItem.Tag!.ToString()!),
+                Subject = subjectItem.Tag!.ToString()!,
+                Topic = selectedTopic.Name,
+                TaskType = taskTypeItem.Tag?.ToString() ?? "Matching",
+                VariantsCount = int.Parse(variantsItem.Content!.ToString()!)
+            };
+            return true;
+        }
+
+        private void GenerateAndExportPdf(TaskConfiguration config, int studentsCount, bool includeAnswers)
+        {
+            var generationService = new EducationalTaskGenerator.Didactic.TaskGenerationService(_dataRepository);
+            List<GeneratedTask> tasks = generationService.GenerateTasks(config);
+
+            if (tasks == null || tasks.Count == 0)
+            {
+                MessageBox.Show("Не удалось сгенерировать задания. Проверьте количество терминов в теме",
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            tasks = ExpandTasksForClass(tasks, studentsCount);
+            string tempPdfPath = Path.Combine(Path.GetTempPath(), $"CurrentEducationalTask_{DateTime.Now:HHmmssfff}.pdf");
+
+            IPdfExporter exporter = new EducationalTaskGenerator.Export.PdfExporter();
+            exporter.Export(tasks, tempPdfPath, includeAnswers);
+
+            ShowScreen(PreviewPanel);
+            PreviewPanel.LoadPdf(tempPdfPath);
         }
 
         private static List<GeneratedTask> ExpandTasksForClass(List<GeneratedTask> baseTasks, int targetCount)
