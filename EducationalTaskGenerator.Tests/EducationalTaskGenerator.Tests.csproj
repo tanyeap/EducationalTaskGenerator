@@ -12,7 +12,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EducationalTaskGenerator.Common\EducationalTaskGenerator.Common.csproj" />
+    <ProjectReference Include="..\EducationalTaskGenerator.Didactic\EducationalTaskGenerator.Didactic.csproj" />
     <ProjectReference Include="..\EducationalTaskGenerator.Export\EducationalTaskGenerator.Export.csproj" />
+    <ProjectReference Include="..\EducationalTaskGenerator.Management\EducationalTaskGenerator.Management.csproj" />
   </ItemGroup>
 
   <ItemGroup>
