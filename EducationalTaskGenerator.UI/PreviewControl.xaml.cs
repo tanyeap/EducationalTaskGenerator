@@ -44,9 +44,23 @@ namespace EducationalTaskGenerator.UI
 
         public void ClearPreview()
         {
+            string fileToDelete = _currentPdfPath;
             _currentPdfPath = null;
+
             PdfViewer.Visibility = Visibility.Hidden;
             PlaceholderPanel.Visibility = Visibility.Visible;
+
+            if (!string.IsNullOrEmpty(fileToDelete) && File.Exists(fileToDelete))
+            {
+                try
+                {
+                    File.Delete(fileToDelete);
+                }
+                catch
+                {
+                    // если WebView2 ещё держит файл, он удалится при следующем запуске через CleanupOldTempFiles()
+                }
+            }
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e)

@@ -1,5 +1,6 @@
 ﻿using EducationalTaskGenerator.Common.Interfaces;
 using EducationalTaskGenerator.Common.Models;
+using EducationalTaskGenerator.Didactic;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -16,15 +17,22 @@ namespace EducationalTaskGenerator.UI
     public partial class MainWindow : Window
     {
         private readonly IDataRepository _dataRepository;
-        private readonly string _dataRootPath;
+        private readonly TaskGenerationService _generationService;
+        private readonly IPdfExporter _pdfExporter;
+
         private bool _isDarkTheme = false;
 
-        public MainWindow()
+        public MainWindow(IDataRepository dataRepository, TaskGenerationService generationService,IPdfExporter pdfExporter)
         {
-            _dataRootPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
+            CleanupOldTempFiles();
+
             InitializeComponent();
 
-            _dataRepository = new EducationalTaskGenerator.Management.DataRepository(_dataRootPath);
+            _dataRepository = dataRepository;
+            _generationService = generationService;
+            _pdfExporter = pdfExporter;
+
+            DataManagementPanel.SetRepository(_dataRepository);
 
             PreviewPanel.BackRequested += (s, e) =>
             {
@@ -32,6 +40,33 @@ namespace EducationalTaskGenerator.UI
             };
 
             GradeComboBox.SelectedIndex = 0;
+        }
+
+        // метод для удаления старых файлов от прошлых запусков программы
+        private void CleanupOldTempFiles()
+        {
+            try
+            {
+                string tempFolder = Path.GetTempPath();
+                // по маске названия ищем только наши файлы
+                string[] oldFiles = Directory.GetFiles(tempFolder, "CurrentEducationalTask_*.pdf");
+
+                foreach (string file in oldFiles)
+                {
+                    try
+                    {
+                        File.Delete(file);
+                    }
+                    catch
+                    {
+                        // пропускаем ошибки для отдельных файлов (например, если они открыты в другой программе)
+                    }
+                }
+            }
+            catch
+            {
+                // пропускаем ошибки доступа к самой Temp
+            }
         }
 
         private void GradeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -48,14 +83,9 @@ namespace EducationalTaskGenerator.UI
             if (!int.TryParse(selectedGradeItem.Tag.ToString(), out int grade))
                 return;
 
-            string gradeFolder = Path.Combine(_dataRootPath, $"{grade}_class");
-            if (!Directory.Exists(gradeFolder))
-                return;
-
-            foreach (string subjectDir in Directory.GetDirectories(gradeFolder))
+            foreach (string folderName in _dataRepository.GetSubjects(grade))
             {
-                string folderName = Path.GetFileName(subjectDir);
-                List<Topic> topics = _dataRepository.GetTopics(grade, folderName);
+                var topics = _dataRepository.GetTopics(grade, folderName);
                 string displayName = topics.Count > 0 && !string.IsNullOrWhiteSpace(topics[0].Subject)
                     ? topics[0].Subject
                     : folderName;
@@ -238,10 +268,10 @@ namespace EducationalTaskGenerator.UI
             return true;
         }
 
+        // метод просит TaskGenerationService создать варианты заданий, размножает их на класс и передаёт на экспорт
         private void GenerateAndExportPdf(TaskConfiguration config, int studentsCount, bool includeAnswers)
         {
-            var generationService = new EducationalTaskGenerator.Didactic.TaskGenerationService(_dataRepository);
-            List<GeneratedTask> tasks = generationService.GenerateTasks(config);
+            List<GeneratedTask> tasks = _generationService.GenerateTasks(config);
 
             if (tasks == null || tasks.Count == 0)
             {
@@ -253,8 +283,7 @@ namespace EducationalTaskGenerator.UI
             tasks = ExpandTasksForClass(tasks, studentsCount);
             string tempPdfPath = Path.Combine(Path.GetTempPath(), $"CurrentEducationalTask_{DateTime.Now:HHmmssfff}.pdf");
 
-            IPdfExporter exporter = new EducationalTaskGenerator.Export.PdfExporter();
-            exporter.Export(tasks, tempPdfPath, includeAnswers);
+            _pdfExporter.Export(tasks, tempPdfPath, includeAnswers);
 
             ShowScreen(PreviewPanel);
             PreviewPanel.LoadPdf(tempPdfPath);

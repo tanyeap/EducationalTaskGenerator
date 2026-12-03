@@ -2,7 +2,6 @@
 using EducationalTaskGenerator.Common.Models;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -13,30 +12,21 @@ namespace EducationalTaskGenerator.UI
     /// </summary>
     public partial class DataManagementControl : UserControl
     {
-        private readonly IDataRepository _dataRepository;
-        private readonly string _dataRootPath;
+        private IDataRepository _dataRepository;
 
         public DataManagementControl()
         {
             InitializeComponent();
 
-            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            string projectDataPath = Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\data"));
-
-            // пока так для проверки работы сохранения файлов
-            // если папка исходников существует (Т.Е. ЗАПУСК ИЗ СТУДИИ), берём её
-            if (Directory.Exists(projectDataPath))
-                _dataRootPath = projectDataPath;
-            else
-                _dataRootPath = Path.Combine(baseDir, "data");
-
-            _dataRepository = new EducationalTaskGenerator.Management.DataRepository(_dataRootPath);
-
             GradeComboBox.SelectionChanged += GradeComboBox_SelectionChanged;
             SubjectComboBox.SelectionChanged += SubjectComboBox_SelectionChanged;
             TopicComboBox.SelectionChanged += TopicComboBox_SelectionChanged;
+        }
 
-            GradeComboBox.SelectedIndex = 0;
+        public void SetRepository(IDataRepository repository)
+        {
+            _dataRepository = repository;
+            GradeComboBox.SelectedIndex = 0; // запустит загрузку списков только когда реп готов
         }
 
         private void GradeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -56,16 +46,13 @@ namespace EducationalTaskGenerator.UI
             if (!int.TryParse(selectedGradeItem.Tag.ToString(), out int grade))
                 return;
 
-            string gradeFolder = Path.Combine(_dataRootPath, $"{grade}_class");
-
-            if (!Directory.Exists(gradeFolder))
-                return;
-
-            foreach (string subjectDir in Directory.GetDirectories(gradeFolder))
+            foreach (string folderName in _dataRepository.GetSubjects(grade))
             {
-                string folderName = Path.GetFileName(subjectDir);
                 var topics = _dataRepository.GetTopics(grade, folderName);
-                string displayName = topics.Count > 0 && !string.IsNullOrWhiteSpace(topics[0].Subject) ? topics[0].Subject : folderName;
+                string displayName = topics.Count > 0 && !string.IsNullOrWhiteSpace(topics[0].Subject)
+                    ? topics[0].Subject
+                    : folderName;
+
                 SubjectComboBox.Items.Add(new ComboBoxItem
                 {
                     Content = displayName,
@@ -79,8 +66,7 @@ namespace EducationalTaskGenerator.UI
 
         private void SubjectComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (SubjectComboBox == null || TopicComboBox == null || GradeComboBox == null ||
-                string.IsNullOrEmpty(_dataRootPath))
+            if (SubjectComboBox == null || TopicComboBox == null || GradeComboBox == null || _dataRepository == null)
                 return;
 
             TopicComboBox.Items.Clear();
