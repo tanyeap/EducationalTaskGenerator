@@ -5,7 +5,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:EducationalTaskGenerator.UI"
         mc:Ignorable="d"
-        Title="Учебный конструктор" Height="700" Width="1000"
+        Title="Учебный конструктор"
+        Icon="/book_icon256.ico"
+        Height="700" Width="1000"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI"
         FontSize="14" Foreground="{DynamicResource TextColor}">
 
