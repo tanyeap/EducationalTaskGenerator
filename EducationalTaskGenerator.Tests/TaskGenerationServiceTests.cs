@@ -1,5 +1,4 @@
-using EducationalTaskGenerator.Common.Interfaces;
-using EducationalTaskGenerator.Common.Models;
+п»їusing EducationalTaskGenerator.Common.Models;
 using EducationalTaskGenerator.Didactic;
 using EducationalTaskGenerator.Management;
 using System.Text.Json;
@@ -10,85 +9,85 @@ namespace EducationalTaskGenerator.Tests;
 public class TaskGenerationServiceTests
 {
     
-    private string _tempFolderPath; //путь к временной папке(для кажд теста отдельная)
-    private DataRepository _realRepository; //экземпляр репозитория файловой системы
+    private string _tempFolderPath; //РїСѓС‚СЊ Рє РІСЂРµРјРµРЅРЅРѕР№ РїР°РїРєРµ(РґР»СЏ РєР°Р¶Рґ С‚РµСЃС‚Р° РѕС‚РґРµР»СЊРЅР°СЏ)
+    private DataRepository _realRepository; //СЌРєР·РµРјРїР»СЏСЂ СЂРµРїРѕР·РёС‚РѕСЂРёСЏ С„Р°Р№Р»РѕРІРѕР№ СЃРёСЃС‚РµРјС‹
 
-    //создаем временную папку на диске, чтобы тесты не мешали друг другу
+    //СЃРѕР·РґР°РµРј РІСЂРµРјРµРЅРЅСѓСЋ РїР°РїРєСѓ РЅР° РґРёСЃРєРµ, С‡С‚РѕР±С‹ С‚РµСЃС‚С‹ РЅРµ РјРµС€Р°Р»Рё РґСЂСѓРі РґСЂСѓРіСѓ
     [TestInitialize]
     public void Setup()
     {
-        //формируем имя папки с помощью guid, чтобы избежать коллизий
+        //С„РѕСЂРјРёСЂСѓРµРј РёРјСЏ РїР°РїРєРё СЃ РїРѕРјРѕС‰СЊСЋ guid, С‡С‚РѕР±С‹ РёР·Р±РµР¶Р°С‚СЊ РєРѕР»Р»РёР·РёР№
         _tempFolderPath = Path.Combine(Path.GetTempPath(), "TaskGenTests_" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(_tempFolderPath); //создаем папку на диске
+        Directory.CreateDirectory(_tempFolderPath); //СЃРѕР·РґР°РµРј РїР°РїРєСѓ РЅР° РґРёСЃРєРµ
         _realRepository = new DataRepository(_tempFolderPath);
     }
 
-    //метод обеспечивает очистку ресурсов
+    //РјРµС‚РѕРґ РѕР±РµСЃРїРµС‡РёРІР°РµС‚ РѕС‡РёСЃС‚РєСѓ СЂРµСЃСѓСЂСЃРѕРІ
     [TestCleanup]
     public void Cleanup()
     {
-        if (Directory.Exists(_tempFolderPath)) //сущ ли папка
+        if (Directory.Exists(_tempFolderPath)) //СЃСѓС‰ Р»Рё РїР°РїРєР°
         {
             Directory.Delete(_tempFolderPath, true);
         }
     }
 
-    //метод создает json-файл с темой на диске
-    private void CreateTopicJsonFile(string fileName, string topicName, int termsCount, string wordPrefix = "Слово")
+    //РјРµС‚РѕРґ СЃРѕР·РґР°РµС‚ json-С„Р°Р№Р» СЃ С‚РµРјРѕР№ РЅР° РґРёСЃРєРµ
+    private void CreateTopicJsonFile(string fileName, string topicName, int termsCount, string wordPrefix = "РЎР»РѕРІРѕ")
     {
-        //собираем путь до папки предмета внутри временной директории
-        string folder = Path.Combine(_tempFolderPath, "3_class", "Русский язык");
-        Directory.CreateDirectory(folder); //создаем папку
+        //СЃРѕР±РёСЂР°РµРј РїСѓС‚СЊ РґРѕ РїР°РїРєРё РїСЂРµРґРјРµС‚Р° РІРЅСѓС‚СЂРё РІСЂРµРјРµРЅРЅРѕР№ РґРёСЂРµРєС‚РѕСЂРёРё
+        string folder = Path.Combine(_tempFolderPath, "3_class", "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє");
+        Directory.CreateDirectory(folder); //СЃРѕР·РґР°РµРј РїР°РїРєСѓ
         var topic = new Topic
         {
             Grade = 3,                
-            Subject = "Русский язык", 
+            Subject = "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє", 
             Name = topicName,         
             Terms = new List<Term>()  
         };
 
-        //генер необх колво терминов
+        //РіРµРЅРµСЂ РЅРµРѕР±С… РєРѕР»РІРѕ С‚РµСЂРјРёРЅРѕРІ
         for (int i = 1; i <= termsCount; i++)
         {
-            topic.Terms.Add(new Term { Word = $"{wordPrefix}{i}", Definition = $"Определение{i}" });
+            topic.Terms.Add(new Term { Word = $"{wordPrefix}{i}", Definition = $"РћРїСЂРµРґРµР»РµРЅРёРµ{i}" });
         }
-        //сериализуем объект темы в json
+        //СЃРµСЂРёР°Р»РёР·СѓРµРј РѕР±СЉРµРєС‚ С‚РµРјС‹ РІ json
         string json = JsonSerializer.Serialize(topic, new JsonSerializerOptions { WriteIndented = true });
-        File.WriteAllText(Path.Combine(folder, fileName + ".json"), json); //записываем фалй
+        File.WriteAllText(Path.Combine(folder, fileName + ".json"), json); //Р·Р°РїРёСЃС‹РІР°РµРј С„Р°Р»Р№
     }
 
-    //валидные данные = сервис возвр сгенерир задания
+    //РІР°Р»РёРґРЅС‹Рµ РґР°РЅРЅС‹Рµ = СЃРµСЂРІРёСЃ РІРѕР·РІСЂ СЃРіРµРЅРµСЂРёСЂ Р·Р°РґР°РЅРёСЏ
     [TestMethod]
     public void GenerateTasks_ValidData_ReturnsGeneratedTasks()
     {
-        CreateTopicJsonFile("Части_речи", "Части речи", 5);
+        CreateTopicJsonFile("Р§Р°СЃС‚Рё_СЂРµС‡Рё", "Р§Р°СЃС‚Рё СЂРµС‡Рё", 5);
         var service = new TaskGenerationService(_realRepository, new Random(42));
         var config = new TaskConfiguration
         {
             Grade = 3,
-            Subject = "Русский язык",
-            Topic = "Части речи",
+            Subject = "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє",
+            Topic = "Р§Р°СЃС‚Рё СЂРµС‡Рё",
             TaskType = "Crossword",
             VariantsCount = 2
         };
-        var tasks = service.GenerateTasks(config); //генер заданий
+        var tasks = service.GenerateTasks(config); //РіРµРЅРµСЂ Р·Р°РґР°РЅРёР№
         Assert.IsNotNull(tasks);
-        Assert.AreEqual(2, tasks.Count); //ожид 2 задания
+        Assert.AreEqual(2, tasks.Count); //РѕР¶РёРґ 2 Р·Р°РґР°РЅРёСЏ
         Assert.IsFalse(string.IsNullOrEmpty(tasks[0].Content));
         Assert.IsFalse(string.IsNullOrEmpty(tasks[0].Answers));
     }
 
-    //недостаточно колво терминов = искл
+    //РЅРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ РєРѕР»РІРѕ С‚РµСЂРјРёРЅРѕРІ = РёСЃРєР»
     [TestMethod]
     public void GenerateTasks_NotEnoughTerms_ThrowsException()
     {
-        CreateTopicJsonFile("Мало_слов", "Мало слов", 2); //миним 3
+        CreateTopicJsonFile("РњР°Р»Рѕ_СЃР»РѕРІ", "РњР°Р»Рѕ СЃР»РѕРІ", 2); //РјРёРЅРёРј 3
         var service = new TaskGenerationService(_realRepository);
         var config = new TaskConfiguration
         {
             Grade = 3,
-            Subject = "Русский язык",
-            Topic = "Мало слов",
+            Subject = "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє",
+            Topic = "РњР°Р»Рѕ СЃР»РѕРІ",
             TaskType = "Crossword",
             VariantsCount = 1
         };
@@ -96,50 +95,50 @@ public class TaskGenerationServiceTests
         Assert.ThrowsExactly<InvalidOperationException>(() => service.GenerateTasks(config));
     }
 
-    //тема отсутствует в репозитории
+    //С‚РµРјР° РѕС‚СЃСѓС‚СЃС‚РІСѓРµС‚ РІ СЂРµРїРѕР·РёС‚РѕСЂРёРё
     [TestMethod]
     public void GenerateTasks_TopicNotFound_ThrowsException()
     {
-        CreateTopicJsonFile("Другая_тема", "Другая тема", 5);
+        CreateTopicJsonFile("Р”СЂСѓРіР°СЏ_С‚РµРјР°", "Р”СЂСѓРіР°СЏ С‚РµРјР°", 5);
         var service = new TaskGenerationService(_realRepository);
         var config = new TaskConfiguration
         {
             Grade = 3,
-            Subject = "Русский язык",
-            Topic = "Несуществующая тема",
+            Subject = "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє",
+            Topic = "РќРµСЃСѓС‰РµСЃС‚РІСѓСЋС‰Р°СЏ С‚РµРјР°",
             TaskType = "Crossword",
             VariantsCount = 1
         };
         var ex = Assert.ThrowsExactly<InvalidOperationException>(() => service.GenerateTasks(config));
-        Assert.IsTrue(ex.Message.Contains("не найдена"));
+        Assert.IsTrue(ex.Message.Contains("РЅРµ РЅР°Р№РґРµРЅР°"));
     }
 
-    //другие типы заданий(соотв, найди лишнее)
+    //РґСЂСѓРіРёРµ С‚РёРїС‹ Р·Р°РґР°РЅРёР№(СЃРѕРѕС‚РІ, РЅР°Р№РґРё Р»РёС€РЅРµРµ)
     [TestMethod]
     [DataRow("Matching")]
     [DataRow("OddOneOut")]
     public void GenerateTasks_OtherTaskTypes_ReturnsGeneratedTasks(string taskType)
     {
-        CreateTopicJsonFile("Тестовая_тема_1", "Тестовая тема 1", 6, "Слово");
-        CreateTopicJsonFile("Тестовая_тема_2", "Тестовая тема 2", 6, "ДругоеСлово");
+        CreateTopicJsonFile("РўРµСЃС‚РѕРІР°СЏ_С‚РµРјР°_1", "РўРµСЃС‚РѕРІР°СЏ С‚РµРјР° 1", 6, "РЎР»РѕРІРѕ");
+        CreateTopicJsonFile("РўРµСЃС‚РѕРІР°СЏ_С‚РµРјР°_2", "РўРµСЃС‚РѕРІР°СЏ С‚РµРјР° 2", 6, "Р”СЂСѓРіРѕРµРЎР»РѕРІРѕ");
         var service = new TaskGenerationService(_realRepository, new Random(42));
         var config = new TaskConfiguration
         {
             Grade = 3,
-            Subject = "Русский язык",
-            Topic = "Тестовая тема 1",
-            TaskType = taskType, //попадает значение из datarow
+            Subject = "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє",
+            Topic = "РўРµСЃС‚РѕРІР°СЏ С‚РµРјР° 1",
+            TaskType = taskType, //РїРѕРїР°РґР°РµС‚ Р·РЅР°С‡РµРЅРёРµ РёР· datarow
             VariantsCount = 2
         };
 
         var tasks = service.GenerateTasks(config);
         Assert.IsNotNull(tasks);
-        Assert.AreEqual(2, tasks.Count); //2 задан
+        Assert.AreEqual(2, tasks.Count); //2 Р·Р°РґР°РЅ
         Assert.IsFalse(string.IsNullOrEmpty(tasks[0].Content));
         Assert.IsFalse(string.IsNullOrEmpty(tasks[0].Answers));
     }
 
-    //защита от null-конфигурац
+    //Р·Р°С‰РёС‚Р° РѕС‚ null-РєРѕРЅС„РёРіСѓСЂР°С†
     [TestMethod]
     public void GenerateTasks_NullConfig_ThrowsArgumentNullException()
     {
@@ -147,18 +146,18 @@ public class TaskGenerationServiceTests
         Assert.ThrowsExactly<ArgumentNullException>(() => service.GenerateTasks(null!));
     }
 
-    //при неизв типе задания notsupportedexception
+    //РїСЂРё РЅРµРёР·РІ С‚РёРїРµ Р·Р°РґР°РЅРёСЏ notsupportedexception
     [TestMethod]
     public void GenerateTasks_UnknownTaskType_ThrowsException()
     {
-        CreateTopicJsonFile("Тестовая_тема", "Тестовая тема", 5);
+        CreateTopicJsonFile("РўРµСЃС‚РѕРІР°СЏ_С‚РµРјР°", "РўРµСЃС‚РѕРІР°СЏ С‚РµРјР°", 5);
         var service = new TaskGenerationService(_realRepository);
         var config = new TaskConfiguration
         {
             Grade = 3,
-            Subject = "Русский язык",
-            Topic = "Тестовая тема",
-            TaskType = "UnknownType", //некорректное знач
+            Subject = "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє",
+            Topic = "РўРµСЃС‚РѕРІР°СЏ С‚РµРјР°",
+            TaskType = "UnknownType", //РЅРµРєРѕСЂСЂРµРєС‚РЅРѕРµ Р·РЅР°С‡
             VariantsCount = 1
         };
         Assert.ThrowsExactly<System.NotSupportedException>(() => service.GenerateTasks(config));

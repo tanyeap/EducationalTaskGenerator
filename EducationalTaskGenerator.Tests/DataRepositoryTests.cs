@@ -1,9 +1,5 @@
-using EducationalTaskGenerator.Common.Models;
+п»їusing EducationalTaskGenerator.Common.Models;
 using EducationalTaskGenerator.Management;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Text.Json;
 
 namespace EducationalTaskGenerator.Tests;
@@ -14,7 +10,7 @@ public class DataRepositoryTests
     private string _tempFolderPath;
     private DataRepository _repository;
 
-    //Создаем временную папку перед каждым тестом
+    //РЎРѕР·РґР°РµРј РІСЂРµРјРµРЅРЅСѓСЋ РїР°РїРєСѓ РїРµСЂРµРґ РєР°Р¶РґС‹Рј С‚РµСЃС‚РѕРј
     [TestInitialize]
     public void Setup()
     {
@@ -23,7 +19,7 @@ public class DataRepositoryTests
         _repository = new DataRepository(_tempFolderPath);
     }
 
-    [TestCleanup] //Удаление папки
+    [TestCleanup] //РЈРґР°Р»РµРЅРёРµ РїР°РїРєРё
     public void Cleanup()
     {
         if (Directory.Exists(_tempFolderPath))
@@ -32,7 +28,7 @@ public class DataRepositoryTests
         }
     }
 
-    //Метод создает JSON-файл с темой на диске
+    //РњРµС‚РѕРґ СЃРѕР·РґР°РµС‚ JSON-С„Р°Р№Р» СЃ С‚РµРјРѕР№ РЅР° РґРёСЃРєРµ
     private void CreateTopicJsonFile(int grade, string subject, string fileName, string topicName, int termsCount)
     {
         string folder = Path.Combine(_tempFolderPath, $"{grade}_class", subject);
@@ -48,57 +44,57 @@ public class DataRepositoryTests
 
         for (int i = 1; i <= termsCount; i++)
         {
-            topic.Terms.Add(new Term { Word = $"Слово{i}", Definition = $"Определение{i}" });
+            topic.Terms.Add(new Term { Word = $"РЎР»РѕРІРѕ{i}", Definition = $"РћРїСЂРµРґРµР»РµРЅРёРµ{i}" });
         }
 
         string json = JsonSerializer.Serialize(topic, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(Path.Combine(folder, fileName + ".json"), json);
     }
 
-    //Корректность чтения JSON, создание объектов Topic и получение списка понятий
+    //РљРѕСЂСЂРµРєС‚РЅРѕСЃС‚СЊ С‡С‚РµРЅРёСЏ JSON, СЃРѕР·РґР°РЅРёРµ РѕР±СЉРµРєС‚РѕРІ Topic Рё РїРѕР»СѓС‡РµРЅРёРµ СЃРїРёСЃРєР° РїРѕРЅСЏС‚РёР№
     [TestMethod]
     public void GetTopics_ValidData_ReturnsTopicsWithTerms()
     {
-        CreateTopicJsonFile(3, "Русский язык", "Части_речи", "Части речи", 5);
+        CreateTopicJsonFile(3, "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє", "Р§Р°СЃС‚Рё_СЂРµС‡Рё", "Р§Р°СЃС‚Рё СЂРµС‡Рё", 5);
 
-        var topics = _repository.GetTopics(3, "Русский язык");
+        var topics = _repository.GetTopics(3, "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє");
 
         Assert.IsNotNull(topics);
         Assert.AreEqual(1, topics.Count);
-        Assert.AreEqual("Части речи", topics[0].Name);
+        Assert.AreEqual("Р§Р°СЃС‚Рё СЂРµС‡Рё", topics[0].Name);
         Assert.AreEqual(3, topics[0].Grade);
-        Assert.AreEqual(5, topics[0].Terms.Count); //Проверяем, что понятия загрузились
+        Assert.AreEqual(5, topics[0].Terms.Count); //РџСЂРѕРІРµСЂСЏРµРј, С‡С‚Рѕ РїРѕРЅСЏС‚РёСЏ Р·Р°РіСЂСѓР·РёР»РёСЃСЊ
     }
 
-    //Обработка отсутствующих папок
+    //РћР±СЂР°Р±РѕС‚РєР° РѕС‚СЃСѓС‚СЃС‚РІСѓСЋС‰РёС… РїР°РїРѕРє
     [TestMethod]
     public void GetTopics_MissingDirectory_ReturnsEmptyList()
     {
-        var topics = _repository.GetTopics(10, "Физика");
+        var topics = _repository.GetTopics(10, "Р¤РёР·РёРєР°");
 
         Assert.IsNotNull(topics);
-        Assert.AreEqual(0, topics.Count); // Пустой список
+        Assert.AreEqual(0, topics.Count); // РџСѓСЃС‚РѕР№ СЃРїРёСЃРѕРє
     }
 
-    //Обработка некорректного (битого) JSON
+    //РћР±СЂР°Р±РѕС‚РєР° РЅРµРєРѕСЂСЂРµРєС‚РЅРѕРіРѕ (Р±РёС‚РѕРіРѕ) JSON
     [TestMethod]
     public void GetTopics_BrokenJson_IgnoresBrokenFileAndReturnsValid()
     {
-        //Создаем обычный файл
-        CreateTopicJsonFile(3, "Русский язык", "Хорошая_тема", "Хорошая тема", 3);
+        //РЎРѕР·РґР°РµРј РѕР±С‹С‡РЅС‹Р№ С„Р°Р№Р»
+        CreateTopicJsonFile(3, "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє", "РҐРѕСЂРѕС€Р°СЏ_С‚РµРјР°", "РҐРѕСЂРѕС€Р°СЏ С‚РµРјР°", 3);
 
-        //Создаем битый файл (с ошибкой в JSON)
-        string brokenFolder = Path.Combine(_tempFolderPath, "3_class", "Русский язык");
-        string brokenJson = @"{ ""name"": ""Сломанная тема"", ""terms"": [ ";
-        File.WriteAllText(Path.Combine(brokenFolder, "Сломанная_тема.json"), brokenJson);
+        //РЎРѕР·РґР°РµРј Р±РёС‚С‹Р№ С„Р°Р№Р» (СЃ РѕС€РёР±РєРѕР№ РІ JSON)
+        string brokenFolder = Path.Combine(_tempFolderPath, "3_class", "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє");
+        string brokenJson = @"{ ""name"": ""РЎР»РѕРјР°РЅРЅР°СЏ С‚РµРјР°"", ""terms"": [ ";
+        File.WriteAllText(Path.Combine(brokenFolder, "РЎР»РѕРјР°РЅРЅР°СЏ_С‚РµРјР°.json"), brokenJson);
 
-        var topics = _repository.GetTopics(3, "Русский язык");
+        var topics = _repository.GetTopics(3, "Р СѓСЃСЃРєРёР№ СЏР·С‹Рє");
 
         Assert.AreEqual(1, topics.Count);
-        Assert.AreEqual("Хорошая тема", topics[0].Name);
+        Assert.AreEqual("РҐРѕСЂРѕС€Р°СЏ С‚РµРјР°", topics[0].Name);
     }
 
-    //Обработка отсутствующих файлов при прямом вызове LoadTopic
+    //РћР±СЂР°Р±РѕС‚РєР° РѕС‚СЃСѓС‚СЃС‚РІСѓСЋС‰РёС… С„Р°Р№Р»РѕРІ РїСЂРё РїСЂСЏРјРѕРј РІС‹Р·РѕРІРµ LoadTopic
     [TestMethod]
     public void LoadTopic_MissingFile_ThrowsFileNotFoundException()
     {
@@ -107,35 +103,35 @@ public class DataRepositoryTests
         Assert.ThrowsExactly<FileNotFoundException>(() => _repository.LoadTopic(nonExistentPath));
     }
 
-    //Успешная загрузка одной темы через LoadTopic
+    //РЈСЃРїРµС€РЅР°СЏ Р·Р°РіСЂСѓР·РєР° РѕРґРЅРѕР№ С‚РµРјС‹ С‡РµСЂРµР· LoadTopic
     [TestMethod]
     public void LoadTopic_ValidPath_ReturnsTopic()
     {
-        CreateTopicJsonFile(5, "Математика", "Дроби", "Дроби", 4);
-        string filePath = Path.Combine(_tempFolderPath, "5_class", "Математика", "Дроби.json");
+        CreateTopicJsonFile(5, "РњР°С‚РµРјР°С‚РёРєР°", "Р”СЂРѕР±Рё", "Р”СЂРѕР±Рё", 4);
+        string filePath = Path.Combine(_tempFolderPath, "5_class", "РњР°С‚РµРјР°С‚РёРєР°", "Р”СЂРѕР±Рё.json");
 
         var topic = _repository.LoadTopic(filePath);
 
         Assert.IsNotNull(topic);
-        Assert.AreEqual("Дроби", topic.Name);
+        Assert.AreEqual("Р”СЂРѕР±Рё", topic.Name);
         Assert.AreEqual(4, topic.Terms.Count);
     }
 
-    //Сохранение темы на диск (SaveTopic)
+    //РЎРѕС…СЂР°РЅРµРЅРёРµ С‚РµРјС‹ РЅР° РґРёСЃРє (SaveTopic)
     [TestMethod]
     public void SaveTopic_ValidTopic_CreatesFileOnDisk()
     {
         var topic = new Topic
         {
             Grade = 4,
-            Subject = "Окружающий мир",
-            Name = "Растения",
-            Terms = new List<Term> { new Term { Word = "Дуб", Definition = "Дерево" } }
+            Subject = "РћРєСЂСѓР¶Р°СЋС‰РёР№ РјРёСЂ",
+            Name = "Р Р°СЃС‚РµРЅРёСЏ",
+            Terms = new List<Term> { new Term { Word = "Р”СѓР±", Definition = "Р”РµСЂРµРІРѕ" } }
         };
 
         _repository.SaveTopic(topic);
 
-        string expectedPath = Path.Combine(_tempFolderPath, "4_class", "Окружающий мир", "Растения.json");
+        string expectedPath = Path.Combine(_tempFolderPath, "4_class", "РћРєСЂСѓР¶Р°СЋС‰РёР№ РјРёСЂ", "Р Р°СЃС‚РµРЅРёСЏ.json");
         Assert.IsTrue(File.Exists(expectedPath));  
     }
 }
