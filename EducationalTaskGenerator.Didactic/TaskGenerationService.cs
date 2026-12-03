@@ -21,35 +21,30 @@ namespace EducationalTaskGenerator.Didactic
                 throw new ArgumentNullException(nameof(config));
 
             if (config.VariantsCount < 1)
-                throw new ArgumentException("Количество вариантов должно быть не меньше 1.", nameof(config));
+                throw new ArgumentException("Количество вариантов должно быть не меньше 1", nameof(config));
 
             //получаем все темы для выбранного класса и предмета из репозитория
             var topics = _repository.GetTopics(config.Grade, config.Subject);
             if (topics == null || topics.Count == 0)
-                throw new InvalidOperationException($"Для класса {config.Grade} и предмета «{config.Subject}» не найдено ни одной темы.");
+                throw new InvalidOperationException($"Для класса {config.Grade} и предмета «{config.Subject}» не найдено ни одной темы");
 
-            //ищем тему, которую выбрал учитель (сравниваем названия без учета регистра)
-            Topic mainTopic = null;
-            foreach (var t in topics)
-            {
-                if (string.Equals(t.Name, config.Topic, StringComparison.OrdinalIgnoreCase))
-                {
-                    mainTopic = t;
-                    break;
-                }
-            }
+            // поиск конкретной темы проходит через репозиторий
+            Topic? mainTopic = _repository.GetTopic(config.Grade, config.Subject, config.Topic);
 
             if (mainTopic == null)
-                throw new InvalidOperationException($"Тема «{config.Topic}» не найдена.");
+                throw new InvalidOperationException($"Тема «{config.Topic}» не найдена");
 
             //готовим список «своих» слов (нужно для «найди лишнее»)
             //делаем это 1 раз до цикла
-            List<string> categoryWords = null;
+            List<string> categoryWords = new List<string>();
+            List<Topic> allTopics = new List<Topic>();
+
             if (string.Equals(config.TaskType, "OddOneOut", StringComparison.OrdinalIgnoreCase))
             {
-                categoryWords = new List<string>();
-                foreach (var t in mainTopic.Terms)
-                    categoryWords.Add(t.Word);
+                categoryWords = mainTopic.Terms.Select(t => t.Word).ToList();
+
+                // только для "Найди лишнее" нам нужны ещё и остальные темы предмета
+                allTopics = _repository.GetTopics(config.Grade, config.Subject);
             }
 
             //генерируем нужное колво вариантов задания
@@ -60,15 +55,16 @@ namespace EducationalTaskGenerator.Didactic
                 Topic preparedTopic = mainTopic;
                 if (string.Equals(config.TaskType, "OddOneOut", StringComparison.OrdinalIgnoreCase))
                 {
-                    preparedTopic = PrepareOddOneOutTopic(mainTopic, topics);
+                    preparedTopic = PrepareOddOneOutTopic(mainTopic, allTopics);
                 }
 
                 ITaskGenerator generator = CreateGenerator(config.TaskType, categoryWords);
                 //запускаем генерацию(если понятий не хватает, ошибка)
                 GeneratedTask task = generator.Generate(preparedTopic);
-                task.VariantNumber = i + 1; //номер вар
+                task.VariantNumber = i + 1;
                 result.Add(task);
             }
+
             return result;
         }
 

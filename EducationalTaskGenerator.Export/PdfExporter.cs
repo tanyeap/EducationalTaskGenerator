@@ -3,12 +3,12 @@ using EducationalTaskGenerator.Common.Models;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using System.Data.Common;
 
 namespace EducationalTaskGenerator.Export
 {
     public class PdfExporter : IPdfExporter
     {
+        // конструктор, в котором настраивается лицензия + разрешение на использование системных шрифтов
         public PdfExporter()
         {
             QuestPDF.Settings.License = LicenseType.Community;
@@ -24,6 +24,7 @@ namespace EducationalTaskGenerator.Export
             Export(new List<GeneratedTask> { task }, filePath);
         }
 
+        // НОВЫЙ метод = ГЛАВНЫЙ
         public void Export(List<GeneratedTask> tasks, string filePath, bool includeAnswers = true)
         {
             if (tasks == null || tasks.Count == 0)
@@ -52,6 +53,7 @@ namespace EducationalTaskGenerator.Export
             }).GeneratePdf(filePath);
         }
 
+        // базовые настройки страницы
         private static void ConfigurePage(PageDescriptor page, bool isCompact)
         {
             page.Size(PageSizes.A4);
@@ -59,7 +61,6 @@ namespace EducationalTaskGenerator.Export
             page.PageColor(Colors.White);
             page.DefaultTextStyle(x => x.FontSize(isCompact ? 10 : 11));
         }
-
         private static void RenderFooter(PageDescriptor page)
         {
             page.Footer().AlignCenter().Text(x =>
@@ -71,6 +72,9 @@ namespace EducationalTaskGenerator.Export
             });
         }
 
+        // цикл по всем карточкам заданий
+        // в зависимости от типа задания либо вызывает метод отрисовки для кроссворда,
+        // либо делает компактную упаковку карточек
         private static void RenderTasksList(ColumnDescriptor column, List<GeneratedTask> tasks)
         {
             for (int i = 0; i < tasks.Count; i++)

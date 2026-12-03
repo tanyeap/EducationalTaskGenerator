@@ -15,9 +15,50 @@ namespace EducationalTaskGenerator.Management
 
         private readonly string _basePath;
 
+        // конструктор для пользовательского интерфейса
+        public DataRepository() : this(ResolveDefaultDataPath())
+        {
+        }
+
+        // конструктор для тестов
         public DataRepository(string basePath)
         {
             _basePath = basePath ?? throw new ArgumentNullException(nameof(basePath));
+        }
+
+        private static string ResolveDefaultDataPath()
+        {
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            string projectDataPath = Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\data"));
+
+            return Directory.Exists(projectDataPath)
+                ? projectDataPath
+                : Path.Combine(baseDir, "data");
+        }
+
+        public List<string> GetSubjects(int grade)
+        {
+            var subjects = new List<string>();
+            string gradeFolder = Path.Combine(_basePath, $"{grade}_class");
+
+            if (!Directory.Exists(gradeFolder))
+                return subjects;
+
+            foreach (string subjectDir in Directory.GetDirectories(gradeFolder))
+            {
+                subjects.Add(Path.GetFileName(subjectDir));
+            }
+
+            return subjects;
+        }
+
+        public Topic? GetTopic(int grade, string subject, string topicName)
+        {
+            if (string.IsNullOrWhiteSpace(topicName))
+                return null;
+
+            return GetTopics(grade, subject)
+                .FirstOrDefault(t => string.Equals(t.Name, topicName, StringComparison.OrdinalIgnoreCase));
         }
 
         // Возвращаем темы класса и предмета
@@ -34,7 +75,7 @@ namespace EducationalTaskGenerator.Management
                 try
                 {
                     string json = File.ReadAllText(file);
-                    Topic topic = JsonSerializer.Deserialize<Topic>(json, JsonOpts);
+                    Topic? topic = JsonSerializer.Deserialize<Topic>(json, JsonOpts);
 
                     if (topic != null)
                     {
@@ -58,7 +99,7 @@ namespace EducationalTaskGenerator.Management
             return topics;
         }
         // Загружает одну тему по конкретному пути к файлу
-        public Topic LoadTopic(string path)
+        public Topic? LoadTopic(string path)
         {
             if (string.IsNullOrWhiteSpace(path))
                 throw new ArgumentException("Путь к файлу темы не задан", nameof(path));
@@ -69,6 +110,7 @@ namespace EducationalTaskGenerator.Management
             string json = File.ReadAllText(path);
             return JsonSerializer.Deserialize<Topic>(json, JsonOpts);
         }
+
         // Сохраняет тему по пути
         // {_basePath}/{Grade}_class/{Subject}/{Name}.json
         public void SaveTopic(Topic topic)
@@ -123,8 +165,8 @@ namespace EducationalTaskGenerator.Management
             if (!Path.IsPathRooted(path))
                 fullPath = Path.Combine(_basePath, path);
 
-            // Если нет папки для файла, создаём ее
-            string folderPath = Path.GetDirectoryName(fullPath);
+            string? folderPath = Path.GetDirectoryName(fullPath);
+
             if (!string.IsNullOrEmpty(folderPath) && !Directory.Exists(folderPath))
                 Directory.CreateDirectory(folderPath);
 
