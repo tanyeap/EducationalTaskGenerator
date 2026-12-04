@@ -1,10 +1,6 @@
 ﻿using EducationalTaskGenerator.Common.Interfaces;
 using EducationalTaskGenerator.Common.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace EducationalTaskGenerator.Didactic
 {
@@ -28,8 +24,10 @@ namespace EducationalTaskGenerator.Didactic
 
             //берем понятия: не пустое и длина >=2 
             var terms = topic.Terms
-                .Where(t => !string.IsNullOrWhiteSpace(t.Word) && t.Word.Length >= 2)
-                .OrderBy(t => _random.Next()) //перемешиваем термины темы
+                .Where(t => !string.IsNullOrWhiteSpace(t.Word))
+                .Select(t => new Term { Word = t.Word.Trim(), Definition = t.Definition })
+                .Where(t => t.Word.Length >= 2 && !t.Word.Contains(' '))
+                .OrderBy(t => _random.Next())
                 .Take(MaxWords)
                 .ToList();
 

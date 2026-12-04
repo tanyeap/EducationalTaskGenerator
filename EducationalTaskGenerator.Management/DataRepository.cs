@@ -38,10 +38,12 @@ namespace EducationalTaskGenerator.Management
 
         private string GetTopicFilePath(Topic topic)
         {
+            // если название темы не задано, генерируем уник имя по умолч
             string name = string.IsNullOrWhiteSpace(topic.Name)
                 ? "topic_" + Guid.NewGuid().ToString("N").Substring(0, 8)
                 : topic.Name;
 
+            // заменяем запрещённые в именах файлов символы
             char[] badChars = Path.GetInvalidFileNameChars();
             char[] nameChars = name.ToCharArray();
             for (int i = 0; i < nameChars.Length; i++)
@@ -49,7 +51,13 @@ namespace EducationalTaskGenerator.Management
                 if (Array.IndexOf(badChars, nameChars[i]) >= 0)
                     nameChars[i] = '_';
             }
-            name = new string(nameChars).Trim();
+
+            // убираем лишние пробелы по краям и висячие точки в конце
+            name = new string(nameChars).Trim().TrimEnd('.');
+            
+            // если после очистки строка стала пустой, подставляем безопасное имя
+            if (string.IsNullOrWhiteSpace(name))
+                name = "topic_" + Guid.NewGuid().ToString("N").Substring(0, 8);
 
             string folderPath = Path.Combine(_basePath, $"{topic.Grade}_class", topic.Subject);
             return Path.Combine(folderPath, name + ".json");
@@ -182,29 +190,15 @@ namespace EducationalTaskGenerator.Management
             if (string.IsNullOrWhiteSpace(topic.Subject))
                 throw new InvalidDataException("Нельзя сохранить тему без Subject");
 
-            string name = topic.Name;
-            if (string.IsNullOrWhiteSpace(name))
-                name = "topic_" + Guid.NewGuid().ToString("N").Substring(0, 8);
+            // получаем единый очищенный путь к файлу темы
+            string fullPath = GetTopicFilePath(topic);
+            string? folderPath = Path.GetDirectoryName(fullPath);
 
-            char[] badChars = Path.GetInvalidFileNameChars();
-            char[] nameChars = name.ToCharArray();
-            for (int i = 0; i < nameChars.Length; i++)
-            {
-                if (Array.IndexOf(badChars, nameChars[i]) >= 0)
-                    nameChars[i] = '_';
-            }
-            name = new string(nameChars).Trim();
-
-            // Собираем полный путь
-            string fileName = name + ".json";
-            string folderPath = Path.Combine(_basePath, topic.Grade + "_class", topic.Subject);
-            string fullPath = Path.Combine(folderPath, fileName);
-
-            // Если папки нет — создаём
-            if (!Directory.Exists(folderPath))
+            // если папки класса/предмета нет на диске
+            if (!string.IsNullOrEmpty(folderPath) && !Directory.Exists(folderPath))
                 Directory.CreateDirectory(folderPath);
 
-            // Превращаем объект в JSON и записываем в файл
+            // сериализуем объект в джсон
             string json = JsonSerializer.Serialize(topic, JsonOpts);
             File.WriteAllText(fullPath, json);
         }
@@ -218,18 +212,17 @@ namespace EducationalTaskGenerator.Management
             if (string.IsNullOrWhiteSpace(path))
                 throw new ArgumentException("Путь к файлу темы не задан", nameof(path));
 
-            string fullPath = GetTopicFilePath(topic);
-            if (!Path.IsPathRooted(path))
-                fullPath = Path.Combine(_basePath, path);
+            // если передан полный путь, берём его как есть; относительный - привязываем к _basePath
+            string fullPath = Path.IsPathRooted(path) ? path : Path.Combine(_basePath, path);
 
             string? folderPath = Path.GetDirectoryName(fullPath);
 
+            // создаём недост директории по пути к файлу
             if (!string.IsNullOrEmpty(folderPath) && !Directory.Exists(folderPath))
                 Directory.CreateDirectory(folderPath);
 
             string json = JsonSerializer.Serialize(topic, JsonOpts);
             File.WriteAllText(fullPath, json);
         }
-
     }
 }
