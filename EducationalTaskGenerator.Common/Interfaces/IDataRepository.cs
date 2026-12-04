@@ -8,5 +8,6 @@ namespace EducationalTaskGenerator.Common.Interfaces
         List<Topic> GetTopics(int grade, string subject);
         Topic? GetTopic(int grade, string subject, string topicName);
         void SaveTopic(Topic topic);
+        void DeleteTopic(Topic topic);
     }
 }

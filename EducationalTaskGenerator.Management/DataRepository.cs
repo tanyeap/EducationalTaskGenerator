@@ -36,6 +36,63 @@ namespace EducationalTaskGenerator.Management
                 : Path.Combine(baseDir, "data");
         }
 
+        private string GetTopicFilePath(Topic topic)
+        {
+            string name = string.IsNullOrWhiteSpace(topic.Name)
+                ? "topic_" + Guid.NewGuid().ToString("N").Substring(0, 8)
+                : topic.Name;
+
+            char[] badChars = Path.GetInvalidFileNameChars();
+            char[] nameChars = name.ToCharArray();
+            for (int i = 0; i < nameChars.Length; i++)
+            {
+                if (Array.IndexOf(badChars, nameChars[i]) >= 0)
+                    nameChars[i] = '_';
+            }
+            name = new string(nameChars).Trim();
+
+            string folderPath = Path.Combine(_basePath, $"{topic.Grade}_class", topic.Subject);
+            return Path.Combine(folderPath, name + ".json");
+        }
+
+        public void DeleteTopic(Topic topic)
+        {
+            if (topic == null)
+                throw new ArgumentNullException(nameof(topic));
+
+            if (topic.Grade <= 0 || string.IsNullOrWhiteSpace(topic.Subject))
+                return;
+
+            // сначала пробуем удалить по стандартному имени файла
+            string expectedPath = GetTopicFilePath(topic);
+            if (File.Exists(expectedPath))
+            {
+                File.Delete(expectedPath);
+                return;
+            }
+
+            // если имя джсона отличалось от topic.Name, тогда ищем файл по содержимому
+            string folderPath = Path.Combine(_basePath, $"{topic.Grade}_class", topic.Subject);
+            if (!Directory.Exists(folderPath))
+                return;
+
+            foreach (string file in Directory.GetFiles(folderPath, "*.json"))
+            {
+                try
+                {
+                    Topic? parsed = JsonSerializer.Deserialize<Topic>(File.ReadAllText(file), JsonOpts);
+                    if (parsed != null && string.Equals(parsed.Name, topic.Name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        File.Delete(file);
+                        return;
+                    }
+                }
+                catch
+                {
+                }
+            }
+        }
+
         public List<string> GetSubjects(int grade)
         {
             var subjects = new List<string>();
@@ -161,7 +218,7 @@ namespace EducationalTaskGenerator.Management
             if (string.IsNullOrWhiteSpace(path))
                 throw new ArgumentException("Путь к файлу темы не задан", nameof(path));
 
-            string fullPath = path;
+            string fullPath = GetTopicFilePath(topic);
             if (!Path.IsPathRooted(path))
                 fullPath = Path.Combine(_basePath, path);
 

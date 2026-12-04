@@ -117,6 +117,7 @@ namespace EducationalTaskGenerator.UI
         private void CreateTopicButton_Click(object sender, RoutedEventArgs e)
         {
             CreateTopicButton.Visibility = Visibility.Collapsed;
+            DeleteTopicButton.Visibility = Visibility.Collapsed;
             NewTopicPanel.Visibility = Visibility.Visible;
             NewTopicTextBox.Text = "";
             NewTopicTextBox.Focus();
@@ -127,6 +128,7 @@ namespace EducationalTaskGenerator.UI
             NewTopicTextBox.Text = "";
             NewTopicPanel.Visibility = Visibility.Collapsed;
             CreateTopicButton.Visibility = Visibility.Visible;
+            DeleteTopicButton.Visibility = Visibility.Visible;
         }
 
         private void SaveNewTopicButton_Click(object sender, RoutedEventArgs e)
@@ -152,6 +154,7 @@ namespace EducationalTaskGenerator.UI
                 Grade = grade,
                 Subject = subjectItem.Tag.ToString(),
                 Name = newTopicName,
+                IsBuiltIn = false,
                 Terms = new List<Term>()
             };
 
@@ -162,6 +165,7 @@ namespace EducationalTaskGenerator.UI
                 "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
             NewTopicPanel.Visibility = Visibility.Collapsed;
             CreateTopicButton.Visibility = Visibility.Visible;
+            DeleteTopicButton.Visibility = Visibility.Visible;
         }
 
         private void TermsListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -280,6 +284,65 @@ namespace EducationalTaskGenerator.UI
             catch (Exception ex)
             {
                 MessageBox.Show($"Ошибка при сохранении:\n{ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void DeleteTopicButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (TopicComboBox.SelectedItem is not ComboBoxItem topicItem ||
+                topicItem.Tag is not Topic selectedTopic)
+            {
+                MessageBox.Show("Выберите тему для удаления!", "Внимание",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            MessageBoxResult result;
+
+            if (selectedTopic.IsBuiltIn)
+            {
+                // ОСОБОЕ предупреждение для исходной темы из базового набора программы
+                result = MessageBox.Show(
+                    $"Внимание! Тема «{selectedTopic.Name}» входит в базовый учебный набор программы.\n\n" +
+                    "После удаления её нельзя будет восстановить автоматически – только создать заново вручную.\n\n" +
+                    "Вы действительно хотите удалить эту стандартную тему?",
+                    "Удаление базовой темы программы",
+                    MessageBoxButton.YesNoCancel,
+                    MessageBoxImage.Warning,
+                    MessageBoxResult.No);
+            }
+            else
+            {
+                result = MessageBox.Show(
+                    $"Удалить пользовательскую тему «{selectedTopic.Name}» и все её термины?",
+                    "Подтверждение удаления",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question,
+                    MessageBoxResult.No);
+            }
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                _dataRepository.DeleteTopic(selectedTopic);
+
+                int removedIndex = TopicComboBox.SelectedIndex;
+                TopicComboBox.Items.Remove(topicItem);
+                TermsListView.Items.Clear();
+                ResetTermEditor();
+
+                if (TopicComboBox.Items.Count > 0)
+                    TopicComboBox.SelectedIndex = Math.Min(removedIndex, TopicComboBox.Items.Count - 1);
+
+                MessageBox.Show($"Тема «{selectedTopic.Name}» удалена", "Удаление завершено",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Не удалось удалить тему:\n{ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
