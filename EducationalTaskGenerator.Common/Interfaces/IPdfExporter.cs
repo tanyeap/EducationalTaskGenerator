@@ -4,7 +4,7 @@ namespace EducationalTaskGenerator.Common.Interfaces
 {
     public interface IPdfExporter
     {
-        void Export(GeneratedTask task, string filePath);
         void Export(List<GeneratedTask> tasks, string filePath, bool includeAnswers = true);
+        byte[] ExportToBytes(List<GeneratedTask> tasks, bool includeAnswers = true);
     }
 }

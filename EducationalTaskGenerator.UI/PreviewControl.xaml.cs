@@ -11,30 +11,46 @@ namespace EducationalTaskGenerator.UI
     /// </summary>
     public partial class PreviewControl : UserControl
     {
-        private string _currentPdfPath;
-        public event EventHandler BackRequested; // событие, которое сообщит глав окну, что нужно вернуться назад
+        // сгенер PDF хранится в виде массива байтов
+        // используется и для показа, и для сохранения на диск
+        private byte[] _currentPdfBytes;
+
+        // флаг отмены на случай, если пользователь нажал назад, пока WebView2 ещё инициализировался
+        private bool _isCancelled;
+
+        public event EventHandler BackRequested;
 
         public PreviewControl()
         {
             InitializeComponent();
         }
 
-        public async void LoadPdf(string pdfFilePath)
+        public async void LoadPdf(byte[] pdfBytes)
         {
-            if (string.IsNullOrWhiteSpace(pdfFilePath) || !File.Exists(pdfFilePath))
+            if (pdfBytes == null || pdfBytes.Length == 0)
             {
-                MessageBox.Show("Файл предпросмотра не найден", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Данные предпросмотра пусты", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
             try
             {
-                _currentPdfPath = pdfFilePath;
+                _isCancelled = false;
+                _currentPdfBytes = pdfBytes;
 
                 await PdfViewer.EnsureCoreWebView2Async(null);
+                if (_isCancelled) return;
+
                 PlaceholderPanel.Visibility = Visibility.Collapsed;
                 PdfViewer.Visibility = Visibility.Visible;
-                PdfViewer.Source = new Uri(pdfFilePath);
+
+                // массив байтов PDF кодируется в строку Base64, чтобы передать его в WebView2 прямо в памяти,
+                // не создавая временных файлов и не блокируя их на диске
+                string base64 = Convert.ToBase64String(pdfBytes);
+
+                // PDF отрисовывается на всю область компонента через HTML-тег
+                PdfViewer.NavigateToString(
+                    $"<body style='margin:0;overflow:hidden'><embed src='data:application/pdf;base64,{base64}' width='100%' height='100%' type='application/pdf'/></body>");
             }
             catch (Exception ex)
             {
@@ -44,23 +60,15 @@ namespace EducationalTaskGenerator.UI
 
         public void ClearPreview()
         {
-            string fileToDelete = _currentPdfPath;
-            _currentPdfPath = null;
+            _isCancelled = true;
+            _currentPdfBytes = null;
+
+            // очищаем содержимое WebView2, чтобы при следующем открытии на секунду не мелькал старый документ
+            if (PdfViewer.CoreWebView2 != null)
+                PdfViewer.NavigateToString("");
 
             PdfViewer.Visibility = Visibility.Hidden;
             PlaceholderPanel.Visibility = Visibility.Visible;
-
-            if (!string.IsNullOrEmpty(fileToDelete) && File.Exists(fileToDelete))
-            {
-                try
-                {
-                    File.Delete(fileToDelete);
-                }
-                catch
-                {
-                    // если WebView2 ещё держит файл, он удалится при следующем запуске через CleanupOldTempFiles()
-                }
-            }
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
@@ -71,9 +79,9 @@ namespace EducationalTaskGenerator.UI
 
         private void SavePdfButton_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrEmpty(_currentPdfPath) || !File.Exists(_currentPdfPath))
+            if (_currentPdfBytes == null || _currentPdfBytes.Length == 0)
             {
-                MessageBox.Show("Нет файла для сохранения. Сначала сгенерируйте задание", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Нет данных для сохранения. Сначала сгенерируйте задание", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -88,7 +96,7 @@ namespace EducationalTaskGenerator.UI
 
                 if (saveFileDialog.ShowDialog() == true)
                 {
-                    File.Copy(_currentPdfPath, saveFileDialog.FileName, true);
+                    File.WriteAllBytes(saveFileDialog.FileName, _currentPdfBytes);
                     MessageBox.Show("Задание успешно сохранено!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }

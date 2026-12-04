@@ -31,15 +31,8 @@ namespace EducationalTaskGenerator.Tests
         public void ExportNullTaskThrowsArgumentNullException()
         {
             string filePath = GetTempPdfPath();
-            GeneratedTask task = null;
-            Assert.ThrowsExactly<ArgumentNullException>(() => _exporter.Export(task, filePath));
-        }
-
-        [TestMethod]
-        public void ExportEmptyListThrowsArgumentException()
-        {
-            string filePath = GetTempPdfPath();
-            Assert.ThrowsExactly<ArgumentException>(() => _exporter.Export(new List<GeneratedTask>(), filePath));
+            List<GeneratedTask> tasks = null;
+            Assert.ThrowsExactly<ArgumentException>(() => _exporter.Export(tasks, filePath));
         }
 
         [TestMethod]
@@ -48,7 +41,7 @@ namespace EducationalTaskGenerator.Tests
         public void ExportInvalidFilePathThrowsArgumentException(string badPath)
         {
             var task = new GeneratedTask { Title = "Тест", Content = "Текст", VariantNumber = 1 };
-            Assert.ThrowsExactly<ArgumentException>(() => _exporter.Export(task, badPath));
+            Assert.ThrowsExactly<ArgumentException>(() => _exporter.Export(new List<GeneratedTask> { task }, badPath));
         }
 
         [TestMethod]
@@ -65,7 +58,7 @@ namespace EducationalTaskGenerator.Tests
                 Answers = "1 - Б, 2 - А"
             };
 
-            _exporter.Export(task, filePath);
+            _exporter.Export(new List<GeneratedTask> { task }, filePath);
 
             Assert.IsTrue(File.Exists(filePath));
             Assert.IsTrue(new FileInfo(filePath).Length > 0);
@@ -157,9 +150,31 @@ namespace EducationalTaskGenerator.Tests
                 Answers = "1 - А"
             };
 
-            _exporter.Export(task, filePath);
+            _exporter.Export(new List<GeneratedTask> { task }, filePath);
 
             Assert.IsTrue(File.Exists(filePath));
+        }
+
+        [TestMethod]
+        public void ExportToBytesReturnsValidPdfBytes()
+        {
+            var task = new GeneratedTask
+            {
+                Title = "Тест в памяти",
+                VariantNumber = 1,
+                Content = "1. Слово 1, слово 2, слово 3, слово 4",
+                Answers = "1. Слово 4"
+            };
+
+            byte[] pdfBytes = _exporter.ExportToBytes(new List<GeneratedTask> { task }, includeAnswers: true);
+
+            Assert.IsNotNull(pdfBytes);
+            Assert.IsTrue(pdfBytes.Length > 0);
+
+            Assert.AreEqual((byte)'%', pdfBytes[0]);
+            Assert.AreEqual((byte)'P', pdfBytes[1]);
+            Assert.AreEqual((byte)'D', pdfBytes[2]);
+            Assert.AreEqual((byte)'F', pdfBytes[3]);
         }
     }
 }

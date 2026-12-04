@@ -8,6 +8,10 @@ namespace EducationalTaskGenerator.Export
 {
     public class PdfExporter : IPdfExporter
     {
+        private const float MaxCellSize = 22f;
+        private const float MaxGridWidth = 450f;
+        private const float MaxGridHeight = 430f;
+
         // конструктор, в котором настраивается лицензия + разрешение на использование системных шрифтов
         public PdfExporter()
         {
@@ -15,27 +19,28 @@ namespace EducationalTaskGenerator.Export
             QuestPDF.Settings.UseSystemFonts = true;
         }
 
-        // старый метод использует новый со списком из одного элемента
-        public void Export(GeneratedTask task, string filePath)
+        public void Export(List<GeneratedTask> tasks, string filePath, bool includeAnswers = true)
         {
-            if (task == null)
-                throw new ArgumentNullException(nameof(task));
+            if (string.IsNullOrWhiteSpace(filePath))
+                throw new ArgumentException("Не указан путь для сохранения PDF");
 
-            Export(new List<GeneratedTask> { task }, filePath);
+            File.WriteAllBytes(filePath, ExportToBytes(tasks, includeAnswers));
         }
 
-        // НОВЫЙ метод = ГЛАВНЫЙ
-        public void Export(List<GeneratedTask> tasks, string filePath, bool includeAnswers = true)
+        // формирует PDF в массив байтов без создания файла на диске - для предпросмотра
+        public byte[] ExportToBytes(List<GeneratedTask> tasks, bool includeAnswers = true)
+        {
+            return BuildDocument(tasks, includeAnswers).GeneratePdf();
+        }
+
+        private static IDocument BuildDocument(List<GeneratedTask> tasks, bool includeAnswers)
         {
             if (tasks == null || tasks.Count == 0)
                 throw new ArgumentException("Список заданий для экспорта пуст");
 
-            if (string.IsNullOrWhiteSpace(filePath))
-                throw new ArgumentException("Не указан путь для сохранения PDF");
-
             bool isCompact = tasks.All(t => t.CrosswordGrid == null);
 
-            Document.Create(container =>
+            return Document.Create(container =>
             {
                 container.Page(page =>
                 {
@@ -50,7 +55,7 @@ namespace EducationalTaskGenerator.Export
 
                     RenderFooter(page);
                 });
-            }).GeneratePdf(filePath);
+            });
         }
 
         // базовые настройки страницы
@@ -125,11 +130,7 @@ namespace EducationalTaskGenerator.Export
                     ans.Item().Text($"Вариант № {task.VariantNumber} ({task.Title})")
                         .FontSize(10.5f).SemiBold();
 
-                    string cleanAnswers = (task.Answers ?? "Ответы не указаны")
-                        .Replace("→", "(по горизонтали)")
-                        .Replace("↓", "(по вертикали)");
-
-                    ans.Item().PaddingTop(2).Text(cleanAnswers)
+                    ans.Item().PaddingTop(2).Text(task.Answers ?? "Ответы не указаны")
                         .FontSize(9.5f).LineHeight(1.15f);
                 });
             }
@@ -196,7 +197,7 @@ namespace EducationalTaskGenerator.Export
         {
             int rows = grid.GetLength(0);
             int cols = grid.GetLength(1);
-            float cellSize = Math.Min(22f, Math.Min(450f / Math.Max(1, cols), 430f / Math.Max(1, rows)));
+            float cellSize = Math.Min(MaxCellSize, Math.Min(MaxGridWidth / Math.Max(1, cols), MaxGridHeight / Math.Max(1, rows)));
             float numberFontSize = Math.Max(5f, cellSize * 0.32f);
 
             card.Item().PaddingTop(8).AlignCenter().Table(table =>
