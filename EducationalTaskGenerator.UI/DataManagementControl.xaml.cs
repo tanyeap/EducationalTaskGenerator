@@ -34,34 +34,9 @@ namespace EducationalTaskGenerator.UI
             if (SubjectComboBox == null || TopicComboBox == null || _dataRepository == null)
                 return;
 
-            SubjectComboBox.Items.Clear();
             TopicComboBox.Items.Clear();
-            if (TermsListView != null)
-                TermsListView.Items.Clear();
-
-            ComboBoxItem selectedGradeItem = GradeComboBox.SelectedItem as ComboBoxItem;
-            if (selectedGradeItem == null || selectedGradeItem.Tag == null)
-                return;
-
-            if (!int.TryParse(selectedGradeItem.Tag.ToString(), out int grade))
-                return;
-
-            foreach (string folderName in _dataRepository.GetSubjects(grade))
-            {
-                var topics = _dataRepository.GetTopics(grade, folderName);
-                string displayName = topics.Count > 0 && !string.IsNullOrWhiteSpace(topics[0].Subject)
-                    ? topics[0].Subject
-                    : folderName;
-
-                SubjectComboBox.Items.Add(new ComboBoxItem
-                {
-                    Content = displayName,
-                    Tag = folderName
-                });
-            }
-
-            if (SubjectComboBox.Items.Count > 0)
-                SubjectComboBox.SelectedIndex = 0;
+            TermsListView?.Items.Clear();
+            ComboBoxLoader.LoadSubjects(_dataRepository, GradeComboBox, SubjectComboBox);
         }
 
         private void SubjectComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -69,29 +44,7 @@ namespace EducationalTaskGenerator.UI
             if (SubjectComboBox == null || TopicComboBox == null || GradeComboBox == null || _dataRepository == null)
                 return;
 
-            TopicComboBox.Items.Clear();
-
-            ComboBoxItem gradeItem = GradeComboBox.SelectedItem as ComboBoxItem;
-            if (gradeItem == null || gradeItem.Tag == null || !int.TryParse(gradeItem.Tag.ToString(), out int grade))
-                return;
-
-            ComboBoxItem subjectItem = SubjectComboBox.SelectedItem as ComboBoxItem;
-            if (subjectItem == null || subjectItem.Tag == null)
-                return;
-
-            string subjectFolder = subjectItem.Tag.ToString();
-            var topics = _dataRepository.GetTopics(grade, subjectFolder);
-            foreach (var topic in topics)
-            {
-                TopicComboBox.Items.Add(new ComboBoxItem
-                {
-                    Content = string.IsNullOrWhiteSpace(topic.Name) ? "Без названия" : topic.Name,
-                    Tag = topic
-                });
-            }
-
-            if (TopicComboBox.Items.Count > 0)
-                TopicComboBox.SelectedIndex = 0;
+            ComboBoxLoader.LoadTopics(_dataRepository, GradeComboBox, SubjectComboBox, TopicComboBox);
         }
 
         private void TopicComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -166,6 +119,8 @@ namespace EducationalTaskGenerator.UI
             NewTopicPanel.Visibility = Visibility.Collapsed;
             CreateTopicButton.Visibility = Visibility.Visible;
             DeleteTopicButton.Visibility = Visibility.Visible;
+
+            SaveCurrentTopic(false);
         }
 
         private void TermsListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -201,6 +156,18 @@ namespace EducationalTaskGenerator.UI
                 return;
             }
 
+            foreach (Term item in TermsListView.Items)
+            {
+                if (item == TermsListView.SelectedItem)
+                    continue;
+
+                if (string.Equals(item.Word, word, StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show("Такое слово уже есть в этой теме!", "Дубликат", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+            }
+
             // если в таблице выбрана строка — обновляем её
             if (TermsListView.SelectedItem is Term selectedTerm)
             {
@@ -216,6 +183,8 @@ namespace EducationalTaskGenerator.UI
                 NewTermWordTextBox.Text = "";
                 NewTermDefTextBox.Text = "";
             }
+
+            SaveCurrentTopic(false);
         }
 
         private void DeleteTermButton_Click(object sender, RoutedEventArgs e)
@@ -230,6 +199,7 @@ namespace EducationalTaskGenerator.UI
             {
                 TermsListView.Items.Remove(selectedTerm);
                 ResetTermEditor();
+                SaveCurrentTopic(false);
             }
         }
 
@@ -242,44 +212,31 @@ namespace EducationalTaskGenerator.UI
             if (DeleteTermButton != null) DeleteTermButton.IsEnabled = false;
         }
 
+        private void SaveCurrentTopic(bool showMessage)
+        {
+            if (TopicComboBox.SelectedItem is not ComboBoxItem topicItem ||
+                topicItem.Tag is not Topic currentTopic)
+                return;
+
+            currentTopic.Terms = new List<Term>();
+            for (int i = 0; i < TermsListView.Items.Count; i++)
+            {
+                Term term = (Term)TermsListView.Items[i];
+                currentTopic.Terms.Add(term);
+            }
+
+            _dataRepository.SaveTopic(currentTopic);
+
+            if (showMessage)
+                MessageBox.Show("Тема и все её термины успешно сохранены!", "Сохранение",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
         private void SaveTopicToFileButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                if (TopicComboBox.SelectedItem is not ComboBoxItem topicItem ||
-                    topicItem.Tag is not Topic currentTopic)
-                {
-                    MessageBox.Show("Выберите тему для сохранения!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-
-                if (GradeComboBox.SelectedItem is ComboBoxItem gradeItem &&
-                    int.TryParse(gradeItem.Tag?.ToString(), out int grade))
-                {
-                    currentTopic.Grade = grade;
-                }
-
-                if (SubjectComboBox.SelectedItem is ComboBoxItem subjectItem && subjectItem.Tag != null)
-                {
-                    currentTopic.Subject = subjectItem.Tag.ToString();
-                }
-
-                if (currentTopic.Terms == null)
-                    currentTopic.Terms = new List<Term>();
-
-                currentTopic.Terms.Clear();
-                foreach (var item in TermsListView.Items)
-                {
-                    if (item is Term term)
-                    {
-                        currentTopic.Terms.Add(term);
-                    }
-                }
-
-                _dataRepository.SaveTopic(currentTopic);
-
-                MessageBox.Show("Тема и все её термины успешно сохранены!", "Сохранение",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                SaveCurrentTopic(true);
             }
             catch (Exception ex)
             {

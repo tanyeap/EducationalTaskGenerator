@@ -133,7 +133,7 @@
                                         </ComboBox>
                                     </Grid>
 
-                                    <Button Content="Сгенерировать" Style="{StaticResource PrimaryButtonStyle}" Height="50" Margin="0,30,0,0" Click="GenerateButton_Click"/>
+                                    <Button x:Name="GenerateButton" Content="Сгенерировать" Style="{StaticResource PrimaryButtonStyle}" Height="50" Margin="0,30,0,0" Click="GenerateButton_Click"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
