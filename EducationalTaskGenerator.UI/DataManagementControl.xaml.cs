@@ -13,6 +13,8 @@ namespace EducationalTaskGenerator.UI
     public partial class DataManagementControl : UserControl
     {
         private IDataRepository _dataRepository;
+        private bool _hasUnsavedChanges;
+        private bool _isRevertingSelection;
 
         public DataManagementControl()
         {
@@ -24,6 +26,30 @@ namespace EducationalTaskGenerator.UI
 
             TermsListView.PreviewMouseLeftButtonDown += TermsListView_PreviewMouseLeftButtonDown;
             TermsListView.KeyDown += TermsListView_KeyDown;
+        }
+
+        // проверка незавершённой работы на вкладке
+        public bool HasPendingWork =>
+            _hasUnsavedChanges ||
+            NewTopicPanel.Visibility == Visibility.Visible ||
+            TermsListView.SelectedItem != null ||
+            !string.IsNullOrWhiteSpace(NewTermWordTextBox.Text) ||
+            !string.IsNullOrWhiteSpace(NewTermDefTextBox.Text);
+
+        // сбрасывает незавершённый ввод, если пользователь решил уйти со вкладки
+        public void DiscardPendingWork()
+        {
+            _hasUnsavedChanges = false;
+
+            NewTopicTextBox.Text = "";
+            NewTopicPanel.Visibility = Visibility.Collapsed;
+            CreateTopicButton.Visibility = Visibility.Visible;
+            DeleteTopicButton.Visibility = Visibility.Visible;
+
+            ResetTermEditor();
+
+            // перезагружаем текущую тему с диска, чтобы откатить несохранённые правки базовой темы
+            TopicComboBox_SelectionChanged(TopicComboBox, null);
         }
 
         public void SetRepository(IDataRepository repository)
@@ -52,22 +78,51 @@ namespace EducationalTaskGenerator.UI
 
         private void TopicComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            // если мы сейчас программно возвращаем прошлую тему после нажатия "нет"
+            // или пользователь отказался от перехода - выходим и ничего не перезагружаем
+            if (_isRevertingSelection || !ConfirmTopicSwitch(e))
+                return;
+
+            _hasUnsavedChanges = false;
             TermsListView.Items.Clear();
             ResetTermEditor();
 
-            ComboBoxItem topicItem = TopicComboBox.SelectedItem as ComboBoxItem;
-            if (topicItem == null || topicItem.Tag is not Topic selectedTopic)
-            {
+            if (TopicComboBox.SelectedItem is not ComboBoxItem topicItem || topicItem.Tag is not Topic selectedTopic)
                 return;
-            }
 
-            if (selectedTopic.Terms != null)
+            // подгружаем актуальную версию темы с диска, чтобы откатить несохранённые правки базовой темы,
+            // если пользователь ранее менял её в таблице и не сделал сохранения изменений в файл
+            Topic freshTopic = _dataRepository?.GetTopic(selectedTopic.Grade, selectedTopic.Subject, selectedTopic.Name) ?? selectedTopic;
+            topicItem.Tag = freshTopic;
+
+            if (freshTopic.Terms != null)
             {
-                foreach (var term in selectedTopic.Terms)
-                {
+                foreach (var term in freshTopic.Terms)
                     TermsListView.Items.Add(term);
-                }
             }
+        }
+
+        // проверяет, можно ли переключиться на другую тему, если в текущей есть несохранённая работа
+        private bool ConfirmTopicSwitch(SelectionChangedEventArgs e)
+        {
+            // если смена вызвана программно, либо это первичная загрузка списка, либо пользователь ничего никуда не вводил
+            // тогда разрешаем переход без вопросов
+            if (e == null || e.RemovedItems.Count == 0 || !HasPendingWork)
+                return true;
+
+            var result = MessageBox.Show(
+                "В текущей теме есть несохранённые изменения.\n\nПереключиться на другую тему без сохранения?",
+                "Несохранённые данные", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+
+            if (result == MessageBoxResult.Yes)
+                return true;
+
+            // если пользователь нажал "нет"
+            // тогда возвращаем выбор на прежнюю тему (e.RemovedItems[0])
+            _isRevertingSelection = true;
+            TopicComboBox.SelectedItem = e.RemovedItems[0];
+            _isRevertingSelection = false;
+            return false;
         }
 
         private void CreateTopicButton_Click(object sender, RoutedEventArgs e)
@@ -114,16 +169,16 @@ namespace EducationalTaskGenerator.UI
                 Terms = new List<Term>()
             };
 
-            TopicComboBox.Items.Add(new ComboBoxItem { Content = newTopicName, Tag = newTopic });
-            TopicComboBox.SelectedIndex = TopicComboBox.Items.Count - 1;
-
-            MessageBox.Show($"Тема '{newTopicName}' создана в памяти. Добавьте термины и сохраните изменения",
-                "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
             NewTopicPanel.Visibility = Visibility.Collapsed;
             CreateTopicButton.Visibility = Visibility.Visible;
             DeleteTopicButton.Visibility = Visibility.Visible;
 
+            TopicComboBox.Items.Add(new ComboBoxItem { Content = newTopicName, Tag = newTopic });
+            TopicComboBox.SelectedIndex = TopicComboBox.Items.Count - 1;
+
             SaveCurrentTopic(false);
+            MessageBox.Show($"Тема «{newTopicName}» создана и сохранена. Добавьте в неё термины.",
+                "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void TermsListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -141,9 +196,27 @@ namespace EducationalTaskGenerator.UI
             }
         }
 
+        // снять выделение с термина при клике по пустому месту таблицы или при повторном клике по уже выбранному термину
+        private void TermsListView_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            var item = ItemsControl.ContainerFromElement(TermsListView, e.OriginalSource as DependencyObject) as ListViewItem;
+            if (item == null || item.IsSelected)
+            {
+                ResetTermEditor();
+                e.Handled = true;
+            }
+        }
+
+        // снятие выделения по нажатию escape
+        private void TermsListView_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Escape)
+                ResetTermEditor();
+        }
+
         private void AddTermButton_Click(object sender, RoutedEventArgs e)
         {
-            if (TopicComboBox.SelectedItem == null)
+            if (TopicComboBox.SelectedItem is not ComboBoxItem topicItem || topicItem.Tag is not Topic currentTopic)
             {
                 MessageBox.Show("Пожалуйста, выберите тему в навигации перед добавлением термина!",
                     "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -154,8 +227,7 @@ namespace EducationalTaskGenerator.UI
             string definition = NewTermDefTextBox.Text.Trim();
             if (string.IsNullOrEmpty(word) || string.IsNullOrEmpty(definition))
             {
-                MessageBox.Show("Заполните оба поля!", "Ошибка", MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show("Заполните оба поля!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -171,7 +243,6 @@ namespace EducationalTaskGenerator.UI
                 }
             }
 
-            // если в таблице выбрана строка — обновляем её
             if (TermsListView.SelectedItem is Term selectedTerm)
             {
                 selectedTerm.Word = word;
@@ -181,18 +252,19 @@ namespace EducationalTaskGenerator.UI
             }
             else
             {
-                // иначе добав новый термин
                 TermsListView.Items.Add(new Term { Word = word, Definition = definition });
                 NewTermWordTextBox.Text = "";
                 NewTermDefTextBox.Text = "";
             }
 
-            SaveCurrentTopic(false);
+            SaveOrMarkDirty(currentTopic);
         }
 
         private void DeleteTermButton_Click(object sender, RoutedEventArgs e)
         {
-            if (TermsListView.SelectedItem is not Term selectedTerm)
+            if (TermsListView.SelectedItem is not Term selectedTerm ||
+                TopicComboBox.SelectedItem is not ComboBoxItem topicItem ||
+                topicItem.Tag is not Topic currentTopic)
                 return;
 
             var result = MessageBox.Show($"Удалить термин «{selectedTerm.Word}»?",
@@ -202,8 +274,18 @@ namespace EducationalTaskGenerator.UI
             {
                 TermsListView.Items.Remove(selectedTerm);
                 ResetTermEditor();
-                SaveCurrentTopic(false);
+                SaveOrMarkDirty(currentTopic);
             }
+        }
+
+        // пользовательские темы сохраняем сразу
+        // базовые - только помечаем как изменённые до нажатия кнопки "сохранить"
+        private void SaveOrMarkDirty(Topic currentTopic)
+        {
+            if (currentTopic.IsBuiltIn)
+                _hasUnsavedChanges = true;
+            else
+                SaveCurrentTopic(false);
         }
 
         private void ResetTermEditor()
@@ -229,6 +311,7 @@ namespace EducationalTaskGenerator.UI
             }
 
             _dataRepository.SaveTopic(currentTopic);
+            _hasUnsavedChanges = false;
 
             if (showMessage)
                 MessageBox.Show("Тема и все её термины успешно сохранены!", "Сохранение",
@@ -257,47 +340,13 @@ namespace EducationalTaskGenerator.UI
                 return;
             }
 
-            MessageBoxResult result;
-
-            if (selectedTopic.IsBuiltIn)
-            {
-                // ОСОБОЕ предупреждение для исходной темы из базового набора программы
-                result = MessageBox.Show(
-                    $"Внимание! Тема «{selectedTopic.Name}» входит в базовый учебный набор программы.\n\n" +
-                    "После удаления её нельзя будет восстановить автоматически – только создать заново вручную.\n\n" +
-                    "Вы действительно хотите удалить эту стандартную тему?",
-                    "Удаление базовой темы программы",
-                    MessageBoxButton.YesNoCancel,
-                    MessageBoxImage.Warning,
-                    MessageBoxResult.No);
-            }
-            else
-            {
-                result = MessageBox.Show(
-                    $"Удалить пользовательскую тему «{selectedTopic.Name}» и все её термины?",
-                    "Подтверждение удаления",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question,
-                    MessageBoxResult.No);
-            }
-
-            if (result != MessageBoxResult.Yes)
+            if (!ConfirmTopicDeletion(selectedTopic))
                 return;
 
             try
             {
                 _dataRepository.DeleteTopic(selectedTopic);
-
-                int removedIndex = TopicComboBox.SelectedIndex;
-                TopicComboBox.Items.Remove(topicItem);
-                TermsListView.Items.Clear();
-                ResetTermEditor();
-
-                if (TopicComboBox.Items.Count > 0)
-                    TopicComboBox.SelectedIndex = Math.Min(removedIndex, TopicComboBox.Items.Count - 1);
-
-                MessageBox.Show($"Тема «{selectedTopic.Name}» удалена", "Удаление завершено",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                RemoveTopicFromUi(topicItem, selectedTopic.Name);
             }
             catch (Exception ex)
             {
@@ -306,30 +355,42 @@ namespace EducationalTaskGenerator.UI
             }
         }
 
+        private static bool ConfirmTopicDeletion(Topic topic)
+        {
+            string text = topic.IsBuiltIn
+                ? $"Внимание! Тема «{topic.Name}» входит в базовый учебный набор программы.\n\n" +
+                  "После удаления её нельзя будет восстановить автоматически – только создать заново вручную.\n\n" +
+                  "Вы действительно хотите удалить эту стандартную тему?"
+                : $"Удалить пользовательскую тему «{topic.Name}» и все её термины?";
+
+            string caption = topic.IsBuiltIn ? "Удаление базовой темы программы" : "Подтверждение удаления";
+            MessageBoxImage icon = topic.IsBuiltIn ? MessageBoxImage.Warning : MessageBoxImage.Question;
+
+            return MessageBox.Show(text, caption, MessageBoxButton.YesNo, icon, MessageBoxResult.No) == MessageBoxResult.Yes;
+        }
+
+        private void RemoveTopicFromUi(ComboBoxItem topicItem, string topicName)
+        {
+            _hasUnsavedChanges = false;
+            int removedIndex = TopicComboBox.SelectedIndex;
+
+            TopicComboBox.Items.Remove(topicItem);
+            TermsListView.Items.Clear();
+            ResetTermEditor();
+
+            if (TopicComboBox.Items.Count > 0)
+                TopicComboBox.SelectedIndex = Math.Min(removedIndex, TopicComboBox.Items.Count - 1);
+
+            MessageBox.Show($"Тема «{topicName}» удалена", "Удаление завершено",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
         private void TermsListView_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             if (DefinitionColumn != null && TermsListView.ActualWidth > 210)
             {
                 DefinitionColumn.Width = TermsListView.ActualWidth - 180 - 25;
             }
-        }
-
-        // снять выделение с термина при клике по пустому месту таблицы или при повторном клике по уже выбранному термину
-        private void TermsListView_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            var item = ItemsControl.ContainerFromElement(TermsListView, e.OriginalSource as DependencyObject) as ListViewItem;
-            if (item == null || item.IsSelected)
-            {
-                ResetTermEditor();
-                e.Handled = true;
-            }
-        }
-
-        // снятие выделения по нажатию escape
-        private void TermsListView_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-        {
-            if (e.Key == System.Windows.Input.Key.Escape)
-                ResetTermEditor();
         }
     }
 }

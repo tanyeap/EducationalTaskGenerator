@@ -238,12 +238,41 @@ namespace EducationalTaskGenerator.UI
             screenToShow.Visibility = Visibility.Visible;
         }
 
+        private bool CanLeaveDataManagement()
+        {
+            if (DataManagementPanel == null || DataManagementPanel.Visibility != Visibility.Visible)
+                return true;
+
+            if (!DataManagementPanel.HasPendingWork)
+                return true;
+
+            var result = MessageBox.Show(
+                "У вас есть несохранённые изменения или незавершённое редактирование.\n\n" +
+                "Вы уверены, что хотите покинуть вкладку без сохранения?",
+                "Несохранённые данные",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+
+            if (result != MessageBoxResult.Yes)
+            {
+                DataNavRadioButton.IsChecked = true;
+                return false;
+            }
+
+            DataManagementPanel.DiscardPendingWork();
+            return true;
+        }
+
         private void NavGenerator_Checked(object sender, RoutedEventArgs e)
         {
+            if (!CanLeaveDataManagement())
+                return;
+
             ShowScreen(GeneratorPanel);
 
             if (SubjectComboBox?.SelectedItem != null)
-                SubjectComboBox_SelectionChanged(SubjectComboBox, null!);
+                ComboBoxLoader.LoadTopics(_dataRepository, GradeComboBox, SubjectComboBox, TopicComboBox);
         }
 
         private void NavData_Checked(object sender, RoutedEventArgs e)
@@ -253,6 +282,9 @@ namespace EducationalTaskGenerator.UI
 
         private void NavAbout_Checked(object sender, RoutedEventArgs e)
         {
+            if (!CanLeaveDataManagement())
+                return;
+
             ShowScreen(AboutPanel);
         }
     }

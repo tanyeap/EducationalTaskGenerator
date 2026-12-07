@@ -68,8 +68,8 @@
                             Checked="NavGenerator_Checked">
                             <TextBlock Text="Генератор заданий" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
                         </RadioButton>
-                        <RadioButton Style="{StaticResource ToggleButtonStyle}" Height="50" Margin="0,0,0,10"
-                            Checked="NavData_Checked">
+                        <RadioButton x:Name="DataNavRadioButton" Style="{StaticResource ToggleButtonStyle}" Height="50" Margin="0,0,0,10"
+                             Checked="NavData_Checked">
                             <TextBlock Text="Управление данными" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
                         </RadioButton>
                         <RadioButton Style="{StaticResource ToggleButtonStyle}" Height="50"
