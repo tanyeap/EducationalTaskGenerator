@@ -21,6 +21,9 @@ namespace EducationalTaskGenerator.UI
             GradeComboBox.SelectionChanged += GradeComboBox_SelectionChanged;
             SubjectComboBox.SelectionChanged += SubjectComboBox_SelectionChanged;
             TopicComboBox.SelectionChanged += TopicComboBox_SelectionChanged;
+
+            TermsListView.PreviewMouseLeftButtonDown += TermsListView_PreviewMouseLeftButtonDown;
+            TermsListView.KeyDown += TermsListView_KeyDown;
         }
 
         public void SetRepository(IDataRepository repository)
@@ -309,6 +312,24 @@ namespace EducationalTaskGenerator.UI
             {
                 DefinitionColumn.Width = TermsListView.ActualWidth - 180 - 25;
             }
+        }
+
+        // снять выделение с термина при клике по пустому месту таблицы или при повторном клике по уже выбранному термину
+        private void TermsListView_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            var item = ItemsControl.ContainerFromElement(TermsListView, e.OriginalSource as DependencyObject) as ListViewItem;
+            if (item == null || item.IsSelected)
+            {
+                ResetTermEditor();
+                e.Handled = true;
+            }
+        }
+
+        // снятие выделения по нажатию escape
+        private void TermsListView_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Escape)
+                ResetTermEditor();
         }
     }
 }
