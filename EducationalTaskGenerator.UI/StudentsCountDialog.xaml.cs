@@ -27,8 +27,11 @@ namespace EducationalTaskGenerator.UI
         {
             if (!int.TryParse(CountTextBox.Text.Trim(), out int count) || count < 1 || count > 100)
             {
-                MessageBox.Show("Введите корректное количество учеников",
-                    "Некорректное значение", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    "Введите целое число от 1 до 100.",
+                    "Некорректное количество учеников",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
                 CountTextBox.Focus();
                 CountTextBox.SelectAll();
                 return;

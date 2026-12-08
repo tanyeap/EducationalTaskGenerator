@@ -12,6 +12,10 @@ namespace EducationalTaskGenerator.UI
     /// </summary>
     public partial class DataManagementControl : UserControl
     {
+        private const int MaxWordLength = 50;
+        private const int MaxDefinitionLength = 300;
+        private const int MaxTopicNameLength = 80;
+
         private IDataRepository _dataRepository;
         private bool _hasUnsavedChanges;
         private bool _isRevertingSelection;
@@ -151,6 +155,14 @@ namespace EducationalTaskGenerator.UI
                 return;
             }
 
+            if (newTopicName.Length > MaxTopicNameLength)
+            {
+                MessageBox.Show(
+                    $"Название темы слишком длинное!\n\nМаксимальная длина — {MaxTopicNameLength} символов (сейчас: {newTopicName.Length})",
+                    "Ограничение длины", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             if (GradeComboBox.SelectedItem is not ComboBoxItem gradeItem ||
                 !int.TryParse(gradeItem.Tag?.ToString(), out int grade) ||
                 SubjectComboBox.SelectedItem is not ComboBoxItem subjectItem ||
@@ -160,25 +172,33 @@ namespace EducationalTaskGenerator.UI
                 return;
             }
 
-            Topic newTopic = new Topic
+            try
             {
-                Grade = grade,
-                Subject = subjectItem.Tag.ToString(),
-                Name = newTopicName,
-                IsBuiltIn = false,
-                Terms = new List<Term>()
-            };
+                Topic newTopic = new Topic
+                {
+                    Grade = grade,
+                    Subject = subjectItem.Tag.ToString(),
+                    Name = newTopicName,
+                    IsBuiltIn = false,
+                    Terms = new List<Term>()
+                };
 
-            NewTopicPanel.Visibility = Visibility.Collapsed;
-            CreateTopicButton.Visibility = Visibility.Visible;
-            DeleteTopicButton.Visibility = Visibility.Visible;
+                NewTopicPanel.Visibility = Visibility.Collapsed;
+                CreateTopicButton.Visibility = Visibility.Visible;
+                DeleteTopicButton.Visibility = Visibility.Visible;
 
-            TopicComboBox.Items.Add(new ComboBoxItem { Content = newTopicName, Tag = newTopic });
-            TopicComboBox.SelectedIndex = TopicComboBox.Items.Count - 1;
+                TopicComboBox.Items.Add(new ComboBoxItem { Content = newTopicName, Tag = newTopic });
+                TopicComboBox.SelectedIndex = TopicComboBox.Items.Count - 1;
 
-            SaveCurrentTopic(false);
-            MessageBox.Show($"Тема «{newTopicName}» создана и сохранена. Добавьте в неё термины.",
-                "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+                SaveCurrentTopic(false);
+                MessageBox.Show($"Тема «{newTopicName}» создана и сохранена. Добавьте в неё термины.",
+                    "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Не удалось создать тему:\n{ex.Message}",
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void TermsListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -228,6 +248,15 @@ namespace EducationalTaskGenerator.UI
             if (string.IsNullOrEmpty(word) || string.IsNullOrEmpty(definition))
             {
                 MessageBox.Show("Заполните оба поля!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (word.Length > MaxWordLength || definition.Length > MaxDefinitionLength)
+            {
+                MessageBox.Show(
+                    $"Слишком длинный текст!\n\nТермин не должен превышать {MaxWordLength} символов (сейчас: {word.Length}), " +
+                    $"а определение — {MaxDefinitionLength} символов (сейчас: {definition.Length})",
+                    "Ограничение длины", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -302,6 +331,9 @@ namespace EducationalTaskGenerator.UI
             if (TopicComboBox.SelectedItem is not ComboBoxItem topicItem ||
                 topicItem.Tag is not Topic currentTopic)
                 return;
+
+            if (SubjectComboBox.SelectedItem is ComboBoxItem subjectItem && subjectItem.Tag != null)
+                currentTopic.Subject = subjectItem.Tag.ToString()!;
 
             currentTopic.Terms = new List<Term>();
             for (int i = 0; i < TermsListView.Items.Count; i++)
@@ -389,7 +421,7 @@ namespace EducationalTaskGenerator.UI
         {
             if (DefinitionColumn != null && TermsListView.ActualWidth > 210)
             {
-                DefinitionColumn.Width = TermsListView.ActualWidth - 180 - 25;
+                DefinitionColumn.Width = Math.Max(150, TermsListView.ActualWidth - 180 - 25);
             }
         }
     }

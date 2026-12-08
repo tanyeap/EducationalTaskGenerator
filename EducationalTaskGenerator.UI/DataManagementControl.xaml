@@ -90,6 +90,7 @@
                         </StackPanel>
                         <StackPanel x:Name="NewTopicPanel" Orientation="Horizontal" Visibility="Collapsed">
                             <TextBox x:Name="NewTopicTextBox" Width="280" Height="32"
+                                     MaxLength="80"
                                 Margin="0,0,10,0" Style="{StaticResource PlaceholderTextBoxStyle}"
                                 Tag="Название новой темы..."/>
                             <Button Content="ОК" Height="32" Padding="16,0"

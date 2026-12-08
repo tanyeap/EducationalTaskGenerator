@@ -8,9 +8,12 @@
         Title="Учебный конструктор"
         Icon="/book_icon256.ico"
         Height="700" Width="1000"
+        MinHeight="680" MinWidth="880"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI"
         FontSize="14" Foreground="{DynamicResource TextColor}">
-
+    
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0"
                       ResizeBorderThickness="6"
