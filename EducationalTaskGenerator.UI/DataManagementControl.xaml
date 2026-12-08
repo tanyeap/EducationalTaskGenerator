@@ -195,8 +195,18 @@
                     </Border>
                 </Grid>
 
-                <Button Grid.Row="3" Content="Сохранить изменения в файл" Height="42" Foreground="White"
-                        Background="{DynamicResource PrimaryColor}" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" Click="SaveTopicToFileButton_Click">
+                <Button x:Name="SaveTopicButton" Grid.Row="3" Content="Сохранить изменения в файл" Height="42" Foreground="White"
+                            Background="{DynamicResource PrimaryColor}" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"
+                            Click="SaveTopicToFileButton_Click">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.45"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
                     <Button.Resources>
                         <Style TargetType="Border">
                             <Setter Property="CornerRadius" Value="6"/>

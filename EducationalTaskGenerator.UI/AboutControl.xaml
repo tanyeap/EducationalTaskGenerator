@@ -6,7 +6,7 @@
             xmlns:local="clr-namespace:EducationalTaskGenerator.UI"
             mc:Ignorable="d" 
             Background="Transparent" FontFamily="Segoe UI">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="30,15,30,30">
+    <ScrollViewer VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" Padding="30,15,30,30">
         <StackPanel MaxWidth="1050" HorizontalAlignment="Stretch">
             <TextBlock Text="О программе" 
                   FontSize="{DynamicResource TitleFontSize}" 
@@ -59,7 +59,7 @@
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource CardBgColor}" CornerRadius="12" Padding="28" Effect="{DynamicResource CardShadow}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
+            <Border Background="{DynamicResource CardBgColor}" CornerRadius="12" Padding="28" Effect="{DynamicResource CardShadow}" Margin="0,0,0,18" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
                 <StackPanel>
                     <TextBlock Text="Виды дидактических заданий" 
                           FontSize="{DynamicResource SectionFontSize}" 
@@ -81,6 +81,44 @@
                         <Run Text="• Найди лишнее: " FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
                         <Run Text="ряды из четырёх понятий, где три слова объединены общей темой, а четвёртое относится к другому разделу."/>
                     </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource CardBgColor}" CornerRadius="12" Padding="28" Effect="{DynamicResource CardShadow}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="О разработчиках" 
+                          FontSize="{DynamicResource SectionFontSize}" 
+                          FontWeight="SemiBold" 
+                          Foreground="{DynamicResource TextColor}" 
+                          Margin="0,0,0,16"/>
+
+                    <TextBlock Text="Авторы проекта:" 
+                          FontSize="{DynamicResource SubheaderFontSize}" 
+                          FontWeight="Bold" 
+                          Foreground="{DynamicResource PrimaryColor}" 
+                          Margin="0,0,0,6"/>
+
+                    <TextBlock Text="• Луценко Арина" 
+                          FontSize="{DynamicResource BaseFontSize}" 
+                          Foreground="{DynamicResource TextMutedColor}" 
+                          Margin="0,0,0,4"/>
+                    <TextBlock Text="• Макшаева Татьяна" 
+                          FontSize="{DynamicResource BaseFontSize}" 
+                          Foreground="{DynamicResource TextMutedColor}" 
+                          Margin="0,0,0,4"/>
+                    <TextBlock Text="• Скобелева Мария" 
+                          FontSize="{DynamicResource BaseFontSize}" 
+                          Foreground="{DynamicResource TextMutedColor}" 
+                          Margin="0,0,0,16"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock Text="Обратная связь: "
+                                   FontSize="{DynamicResource BaseFontSize}" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"  VerticalAlignment="Center"/>
+                        <TextBox Text="tanya.makshaeva@yandex.ru" FontSize="{DynamicResource BaseFontSize}" 
+                                 Foreground="{DynamicResource PrimaryColor}" Background="Transparent"
+                                 BorderThickness="0" IsReadOnly="True" 
+                                 Padding="0" VerticalAlignment="Center" Cursor="IBeam"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

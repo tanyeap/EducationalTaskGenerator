@@ -48,7 +48,7 @@ namespace EducationalTaskGenerator.Tests
         public void ExportMatchingTaskCreatesNonEmptyPdfFile()
         {
             string filePath = GetTempPdfPath();
-            var task = new GeneratedTask
+            var task = new MatchingTask
             {
                 Title = "Соответствие: Глагол",
                 VariantNumber = 1,
@@ -75,7 +75,7 @@ namespace EducationalTaskGenerator.Tests
                 { null, "", null }
             };
 
-            var task = new GeneratedTask
+            var task = new CrosswordTask
             {
                 Title = "Кроссворд",
                 VariantNumber = 1,
@@ -141,7 +141,7 @@ namespace EducationalTaskGenerator.Tests
         public void ExportMismatchedMatchingColumnsAndSpecialCharsDoesNotThrow()
         {
             string filePath = GetTempPdfPath("mismatched");
-            var task = new GeneratedTask
+            var task = new MatchingTask
             {
                 Title = "Тема: «Числа» — 2 класс",
                 VariantNumber = 1,

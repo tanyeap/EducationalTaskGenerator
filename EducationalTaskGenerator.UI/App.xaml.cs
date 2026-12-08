@@ -11,8 +11,6 @@ namespace EducationalTaskGenerator.UI
     /// </summary>
     public partial class App : Application
     {
-        // реализация паттерна Dependency Injection ???
-        // => архитектура слабо связана
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);

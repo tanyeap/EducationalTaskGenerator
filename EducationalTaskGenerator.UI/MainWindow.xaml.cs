@@ -3,6 +3,7 @@ using EducationalTaskGenerator.Common.Models;
 using EducationalTaskGenerator.Didactic;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -15,21 +16,23 @@ namespace EducationalTaskGenerator.UI
     /// </summary>
     public partial class MainWindow : Window
     {
-        private readonly IDataRepository _dataRepository;
         private readonly TaskGenerationService _generationService;
         private readonly IPdfExporter _pdfExporter;
+        private readonly ComboBoxLoader _comboBoxLoader;
+        private readonly AppearanceManager _appearanceManager;
 
-        private bool _isDarkTheme = false;
-
-        public MainWindow(IDataRepository dataRepository, TaskGenerationService generationService,IPdfExporter pdfExporter)
+        public MainWindow(IDataRepository dataRepository, TaskGenerationService generationService, IPdfExporter pdfExporter)
         {
             InitializeComponent();
 
-            _dataRepository = dataRepository;
+            StateChanged += MainWindow_StateChanged;
+
             _generationService = generationService;
             _pdfExporter = pdfExporter;
+            _comboBoxLoader = new ComboBoxLoader(dataRepository);
+            _appearanceManager = new AppearanceManager(this, Application.Current.Resources);
 
-            DataManagementPanel.SetRepository(_dataRepository);
+            DataManagementPanel.SetRepository(dataRepository);
 
             PreviewPanel.BackRequested += (s, e) =>
             {
@@ -39,21 +42,35 @@ namespace EducationalTaskGenerator.UI
             GradeComboBox.SelectedIndex = 0;
         }
 
+        private void MainWindow_StateChanged(object sender, EventArgs e)
+        {
+            if (WindowState == WindowState.Maximized)
+            {
+                RootBorder.Padding = new Thickness(7);
+                RootBorder.CornerRadius = new CornerRadius(0);
+            }
+            else
+            {
+                RootBorder.Padding = new Thickness(0);
+                RootBorder.CornerRadius = new CornerRadius(12);
+            }
+        }
+
         private void GradeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (SubjectComboBox == null || TopicComboBox == null || _dataRepository == null)
+            if (SubjectComboBox == null || TopicComboBox == null || _comboBoxLoader == null)
                 return;
 
             TopicComboBox.Items.Clear();
-            ComboBoxLoader.LoadSubjects(_dataRepository, GradeComboBox, SubjectComboBox);
+            _comboBoxLoader.LoadSubjects(GradeComboBox, SubjectComboBox);
         }
 
         private void SubjectComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (SubjectComboBox == null || TopicComboBox == null || GradeComboBox == null || _dataRepository == null)
+            if (SubjectComboBox == null || TopicComboBox == null || GradeComboBox == null || _comboBoxLoader == null)
                 return;
 
-            ComboBoxLoader.LoadTopics(_dataRepository, GradeComboBox, SubjectComboBox, TopicComboBox);
+            _comboBoxLoader.LoadTopics(GradeComboBox, SubjectComboBox, TopicComboBox);
         }
 
         private void DragWindow(object sender, MouseButtonEventArgs e)
@@ -82,63 +99,35 @@ namespace EducationalTaskGenerator.UI
             this.Close();
         }
 
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            if (!CanLeaveDataManagement())
+            {
+                e.Cancel = true;
+                return;
+            }
+
+            base.OnClosing(e);
+        }
+
         private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
         {
-            _isDarkTheme = !_isDarkTheme;
-            var res = Application.Current.Resources;
-
-            if (_isDarkTheme)
-            {
-                ThemeToggleButton.Content = "Тёмная";
-
-                res["BgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#181A20"));
-                res["CardBgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#22252E"));
-                res["PrimaryColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6C84E8"));
-                res["SidebarBgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E2028"));
-                res["ActiveItemColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2C3142"));
-                res["TextColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F2F4F8"));
-                res["TextMutedColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#9AA3B8"));
-                res["BorderColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#323644"));
-            }
-            else
-            {
-                ThemeToggleButton.Content = "Светлая";
-
-                res["BgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F2F5FA"));
-                res["CardBgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
-                res["PrimaryColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#5A72D8"));
-                res["SidebarBgColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EDF1F8"));
-                res["ActiveItemColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DFE7F8"));
-                res["TextColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1C1E23"));
-                res["TextMutedColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#7A8499"));
-                res["BorderColor"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D0D5E0"));
-            }
+            ThemeToggleButton.Content = _appearanceManager.ToggleTheme();
         }
 
         private void DecreaseFontButton_Click(object sender, RoutedEventArgs e)
         {
-            UpdateAppFontSize(Math.Max(12, this.FontSize - 2));
+            _appearanceManager.DecreaseFont();
         }
 
         private void NormalFontButton_Click(object sender, RoutedEventArgs e)
         {
-            UpdateAppFontSize(14);
+            _appearanceManager.ResetFont();
         }
 
         private void IncreaseFontButton_Click(object sender, RoutedEventArgs e)
         {
-            UpdateAppFontSize(Math.Min(20, this.FontSize + 2));
-        }
-
-        private void UpdateAppFontSize(double baseSize)
-        {
-            FontSize = baseSize;
-            double delta = baseSize - 14;
-            var res = Application.Current.Resources;
-            res["BaseFontSize"] = 14 + delta;
-            res["SubheaderFontSize"] = 15 + delta;
-            res["SectionFontSize"] = 18 + delta;
-            res["TitleFontSize"] = 28 + delta;
+            _appearanceManager.IncreaseFont();
         }
 
         private void GenerateButton_Click(object sender, RoutedEventArgs e)
@@ -215,13 +204,12 @@ namespace EducationalTaskGenerator.UI
             PreviewPanel.LoadPdf(pdfBytes);
         }
 
-        private static List<GeneratedTask> ExpandTasksForClass(List<GeneratedTask> baseTasks, int targetCount)
+        private List<GeneratedTask> ExpandTasksForClass(List<GeneratedTask> baseTasks, int targetCount)
         {
             var expanded = new List<GeneratedTask>(targetCount);
             for (int i = 0; i < targetCount; i++)
-            {
                 expanded.Add(baseTasks[i % baseTasks.Count]);
-            }
+
             return expanded;
         }
 
@@ -230,6 +218,9 @@ namespace EducationalTaskGenerator.UI
             if (GeneratorPanel == null || DataManagementPanel == null || PreviewPanel == null || AboutPanel == null)
                 return;
 
+            if (PreviewPanel.Visibility == Visibility.Visible && screenToShow != PreviewPanel)
+                PreviewPanel.ClearPreview();
+
             GeneratorPanel.Visibility = Visibility.Collapsed;
             DataManagementPanel.Visibility = Visibility.Collapsed;
             PreviewPanel.Visibility = Visibility.Collapsed;
@@ -237,7 +228,6 @@ namespace EducationalTaskGenerator.UI
 
             screenToShow.Visibility = Visibility.Visible;
         }
-
         private bool CanLeaveDataManagement()
         {
             if (DataManagementPanel == null || DataManagementPanel.Visibility != Visibility.Visible)
@@ -272,7 +262,7 @@ namespace EducationalTaskGenerator.UI
             ShowScreen(GeneratorPanel);
 
             if (SubjectComboBox?.SelectedItem != null)
-                ComboBoxLoader.LoadTopics(_dataRepository, GradeComboBox, SubjectComboBox, TopicComboBox);
+                _comboBoxLoader.LoadTopics(GradeComboBox, SubjectComboBox, TopicComboBox);
         }
 
         private void NavData_Checked(object sender, RoutedEventArgs e)

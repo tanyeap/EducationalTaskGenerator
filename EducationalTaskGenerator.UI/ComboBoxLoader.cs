@@ -1,15 +1,21 @@
 ﻿using EducationalTaskGenerator.Common.Interfaces;
 using EducationalTaskGenerator.Common.Models;
+using System;
 using System.Linq;
 using System.Windows.Controls;
 
 namespace EducationalTaskGenerator.UI
 {
-    // для главного окна и окна для управления данными
-    // вынесена загрузка выпадающих списков в один общ класс
-    public static class ComboBoxLoader
+    public class ComboBoxLoader
     {
-        public static void LoadSubjects(IDataRepository repository, ComboBox gradeBox, ComboBox subjectBox)
+        private readonly IDataRepository _repository;
+
+        public ComboBoxLoader(IDataRepository repository)
+        {
+            _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        }
+
+        public void LoadSubjects(ComboBox gradeBox, ComboBox subjectBox)
         {
             subjectBox.Items.Clear();
 
@@ -17,9 +23,9 @@ namespace EducationalTaskGenerator.UI
                 !int.TryParse(gradeItem.Tag?.ToString(), out int grade))
                 return;
 
-            foreach (string folderName in repository.GetSubjects(grade))
+            foreach (string folderName in _repository.GetSubjects(grade))
             {
-                var topics = repository.GetTopics(grade, folderName);
+                var topics = _repository.GetTopics(grade, folderName);
                 string displayName = topics.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t.Subject))?.Subject ?? folderName;
 
                 subjectBox.Items.Add(new ComboBoxItem
@@ -33,7 +39,7 @@ namespace EducationalTaskGenerator.UI
                 subjectBox.SelectedIndex = 0;
         }
 
-        public static void LoadTopics(IDataRepository repository, ComboBox gradeBox, ComboBox subjectBox, ComboBox topicBox)
+        public void LoadTopics(ComboBox gradeBox, ComboBox subjectBox, ComboBox topicBox)
         {
             topicBox.Items.Clear();
 
@@ -43,7 +49,7 @@ namespace EducationalTaskGenerator.UI
                 subjectItem.Tag == null)
                 return;
 
-            foreach (Topic topic in repository.GetTopics(grade, subjectItem.Tag.ToString()!))
+            foreach (Topic topic in _repository.GetTopics(grade, subjectItem.Tag.ToString()!))
             {
                 topicBox.Items.Add(new ComboBoxItem
                 {
