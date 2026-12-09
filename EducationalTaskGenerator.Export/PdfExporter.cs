@@ -66,7 +66,7 @@ namespace EducationalTaskGenerator.Export
             page.Size(PageSizes.A4);
             page.Margin(isCompact ? 1.0f : 1.4f, Unit.Centimetre);
             page.PageColor(Colors.White);
-            page.DefaultTextStyle(x => x.FontSize(isCompact ? 10 : 11));
+            page.DefaultTextStyle(x => x.FontSize(12));
         }
 
         private void RenderFooter(PageDescriptor page)
@@ -117,7 +117,7 @@ namespace EducationalTaskGenerator.Export
         {
             column.Item().PageBreak();
             column.Item().Text("Ключи для быстрой проверки")
-                .FontSize(13).Bold().FontColor(Colors.Black);
+                .FontSize(14).Bold().FontColor(Colors.Black);
 
             var uniqueVariants = tasks
                 .GroupBy(t => t.VariantNumber)
@@ -128,10 +128,10 @@ namespace EducationalTaskGenerator.Export
                 column.Item().ShowEntire().PaddingTop(6).Column(ans =>
                 {
                     ans.Item().Text($"Вариант № {task.VariantNumber} ({task.Title})")
-                        .FontSize(10.5f).SemiBold();
+                        .FontSize(12.5f).SemiBold();
 
                     ans.Item().PaddingTop(2).Text(task.Answers ?? "Ответы не указаны")
-                        .FontSize(9.5f).LineHeight(1.15f);
+                        .FontSize(12).LineHeight(1.15f);
                 });
             }
         }
