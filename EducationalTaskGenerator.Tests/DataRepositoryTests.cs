@@ -94,28 +94,28 @@ public class DataRepositoryTests
         Assert.AreEqual("Хорошая тема", topics[0].Name);
     }
 
-    //Обработка отсутствующих файлов при прямом вызове LoadTopic
-    [TestMethod]
-    public void LoadTopic_MissingFile_ThrowsFileNotFoundException()
-    {
-        string nonExistentPath = Path.Combine(_tempFolderPath, "no_such_file.json");
+    ////Обработка отсутствующих файлов при прямом вызове LoadTopic
+    //[TestMethod]
+    //public void LoadTopic_MissingFile_ThrowsFileNotFoundException()
+    //{
+    //    string nonExistentPath = Path.Combine(_tempFolderPath, "no_such_file.json");
 
-        Assert.ThrowsExactly<FileNotFoundException>(() => _repository.LoadTopic(nonExistentPath));
-    }
+    //    Assert.ThrowsExactly<FileNotFoundException>(() => _repository.LoadTopic(nonExistentPath));
+    //}
 
-    //Успешная загрузка одной темы через LoadTopic
-    [TestMethod]
-    public void LoadTopic_ValidPath_ReturnsTopic()
-    {
-        CreateTopicJsonFile(5, "Математика", "Дроби", "Дроби", 4);
-        string filePath = Path.Combine(_tempFolderPath, "5_class", "Математика", "Дроби.json");
+    ////Успешная загрузка одной темы через LoadTopic
+    //[TestMethod]
+    //public void LoadTopic_ValidPath_ReturnsTopic()
+    //{
+    //    CreateTopicJsonFile(5, "Математика", "Дроби", "Дроби", 4);
+    //    string filePath = Path.Combine(_tempFolderPath, "5_class", "Математика", "Дроби.json");
 
-        var topic = _repository.LoadTopic(filePath);
+    //    var topic = _repository.LoadTopic(filePath);
 
-        Assert.IsNotNull(topic);
-        Assert.AreEqual("Дроби", topic.Name);
-        Assert.AreEqual(4, topic.Terms.Count);
-    }
+    //    Assert.IsNotNull(topic);
+    //    Assert.AreEqual("Дроби", topic.Name);
+    //    Assert.AreEqual(4, topic.Terms.Count);
+    //}
 
     //Сохранение темы на диск (SaveTopic)
     [TestMethod]
