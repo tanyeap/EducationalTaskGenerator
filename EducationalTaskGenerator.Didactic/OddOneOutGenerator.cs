@@ -6,7 +6,7 @@ namespace EducationalTaskGenerator.Didactic
 {
     public sealed class OddOneOutGenerator : ITaskGenerator
     {
-        private const int OptionsCount = 4; //1 лишнее 
+        private const int OptionsCount = 6; //1 лишнее 
         private const int SameCategorySize = OptionsCount - 1; //сколько верных понятий нужно
 
         private readonly HashSet<string> _categoryWords;
