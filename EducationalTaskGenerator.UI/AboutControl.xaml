@@ -79,7 +79,7 @@
 
                     <TextBlock FontSize="{DynamicResource BaseFontSize}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedColor}">
                         <Run Text="• Найди лишнее: " FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
-                        <Run Text="ряды из четырёх понятий, где три слова объединены общей темой, а четвёртое относится к другому разделу."/>
+                        <Run Text="ряды из шести понятий, где пять слов объединены общей темой, а шестое относится к другому разделу."/>
                     </TextBlock>
                 </StackPanel>
             </Border>

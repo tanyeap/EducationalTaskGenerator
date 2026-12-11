@@ -449,6 +449,14 @@ namespace EducationalTaskGenerator.UI
 
             try
             {
+                if (GradeComboBox.SelectedItem is ComboBoxItem gradeItem &&
+                    int.TryParse(gradeItem.Tag?.ToString(), out int grade))
+                    selectedTopic.Grade = grade;
+
+                if (SubjectComboBox.SelectedItem is ComboBoxItem subjectItem &&
+                    subjectItem.Tag != null)
+                    selectedTopic.Subject = subjectItem.Tag.ToString()!;
+
                 _dataRepository.DeleteTopic(selectedTopic);
                 RemoveTopicFromUi(topicItem, selectedTopic.Name);
             }

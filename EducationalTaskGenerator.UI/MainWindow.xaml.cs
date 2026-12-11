@@ -7,7 +7,6 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 
 namespace EducationalTaskGenerator.UI
 {
@@ -20,6 +19,7 @@ namespace EducationalTaskGenerator.UI
         private readonly IPdfExporter _pdfExporter;
         private readonly ComboBoxLoader _comboBoxLoader;
         private readonly AppearanceManager _appearanceManager;
+        private readonly ExportFileNameBuilder _fileNameBuilder;
 
         public MainWindow(IDataRepository dataRepository, TaskGenerationService generationService, IPdfExporter pdfExporter)
         {
@@ -31,6 +31,7 @@ namespace EducationalTaskGenerator.UI
             _pdfExporter = pdfExporter;
             _comboBoxLoader = new ComboBoxLoader(dataRepository);
             _appearanceManager = new AppearanceManager(this, Application.Current.Resources);
+            _fileNameBuilder = new ExportFileNameBuilder();
 
             DataManagementPanel.SetRepository(dataRepository);
 
@@ -200,8 +201,15 @@ namespace EducationalTaskGenerator.UI
             // генерирует PDF в оперативную память без сохранения временного файла
             byte[] pdfBytes = _pdfExporter.ExportToBytes(tasks, includeAnswers);
 
+            string subjectDisplayName = (SubjectComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? config.Subject;
+            string defaultFileName = _fileNameBuilder.BuildPdfFileName(
+                subjectDisplayName,
+                config.Grade,
+                config.Topic,
+                config.TaskType);
+
             ShowScreen(PreviewPanel);
-            PreviewPanel.LoadPdf(pdfBytes);
+            PreviewPanel.LoadPdf(pdfBytes, defaultFileName);
         }
 
         private List<GeneratedTask> ExpandTasksForClass(List<GeneratedTask> baseTasks, int targetCount)

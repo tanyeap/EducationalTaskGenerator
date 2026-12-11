@@ -1,6 +1,5 @@
 ﻿using EducationalTaskGenerator.Common.Interfaces;
 using EducationalTaskGenerator.Common.Models;
-using System.Text;
 
 namespace EducationalTaskGenerator.Didactic
 {
@@ -13,10 +12,15 @@ namespace EducationalTaskGenerator.Didactic
         private readonly CrosswordGridBuilder _gridBuilder;
         private readonly CrosswordFormatter _formatter;
 
-        public CrosswordGenerator(
-            Random? random = null,
-            CrosswordGridBuilder? gridBuilder = null,
-            CrosswordFormatter? formatter = null)
+        public CrosswordGenerator(Random? random = null)
+            : this(random, null, null)
+        {
+        }
+
+        internal CrosswordGenerator(
+            Random? random,
+            CrosswordGridBuilder? gridBuilder,
+            CrosswordFormatter? formatter)
         {
             _random = random ?? new Random();
             _gridBuilder = gridBuilder ?? new CrosswordGridBuilder(_random);
@@ -40,9 +44,8 @@ namespace EducationalTaskGenerator.Didactic
 
             if (terms.Count < MinWords)
                 throw new InvalidOperationException(
-                    $"Для кроссворда необходимо минимум {MinWords} понятий. " +
-                    $"В теме «{topic.Name}» найдено {terms.Count}.");
-
+                    $"Для кроссворда необходимо минимум {MinWords} отдельных слова (без пробелов, длиной от 2 букв) — " +
+                    $"словосочетания не используются. В теме «{topic.Name}» найдено подходящих слов: {terms.Count}.");
             var placed = _gridBuilder.Build(terms); //строим сетку
 
             if (placed.Count < 2)

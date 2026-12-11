@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace EducationalTaskGenerator.Didactic
+﻿namespace EducationalTaskGenerator.Didactic
 {
-    public sealed class PlacedWord
+    internal sealed class PlacedWord
     {
         public string Word { get; set; } = "";
         public string GridWord { get; set; } = ""; //верхний регистр(для сетки)

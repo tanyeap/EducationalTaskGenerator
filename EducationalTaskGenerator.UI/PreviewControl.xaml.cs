@@ -15,6 +15,8 @@ namespace EducationalTaskGenerator.UI
         // используется и для показа, и для сохранения на диск
         private byte[] _currentPdfBytes;
 
+        private string _defaultFileName = "Учебное_задание.pdf";
+
         // флаг отмены на случай, если пользователь нажал назад, пока WebView2 ещё инициализировался
         private bool _isCancelled;
 
@@ -25,7 +27,7 @@ namespace EducationalTaskGenerator.UI
             InitializeComponent();
         }
 
-        public async void LoadPdf(byte[] pdfBytes)
+        public async void LoadPdf(byte[] pdfBytes, string defaultFileName = "Учебное_задание.pdf")
         {
             if (pdfBytes == null || pdfBytes.Length == 0)
             {
@@ -37,6 +39,9 @@ namespace EducationalTaskGenerator.UI
             {
                 _isCancelled = false;
                 _currentPdfBytes = pdfBytes;
+                _defaultFileName = string.IsNullOrWhiteSpace(defaultFileName)
+                    ? "Учебное_задание.pdf"
+                    : defaultFileName;
 
                 await PdfViewer.EnsureCoreWebView2Async(null);
                 if (_isCancelled) return;
@@ -66,6 +71,7 @@ namespace EducationalTaskGenerator.UI
             // очищаем содержимое WebView2, чтобы при следующем открытии на секунду не мелькал старый документ
             if (PdfViewer.CoreWebView2 != null)
                 PdfViewer.NavigateToString("");
+            _defaultFileName = "Учебное_задание.pdf";
 
             PdfViewer.Visibility = Visibility.Hidden;
             PlaceholderPanel.Visibility = Visibility.Visible;
@@ -91,7 +97,7 @@ namespace EducationalTaskGenerator.UI
                 {
                     Filter = "PDF документы (*.pdf)|*.pdf",
                     Title = "Сохранить задание",
-                    FileName = "Учебное_задание.pdf"
+                    FileName = _defaultFileName
                 };
 
                 if (saveFileDialog.ShowDialog() == true)

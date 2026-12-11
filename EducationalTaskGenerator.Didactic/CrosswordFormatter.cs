@@ -1,17 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Text;
 
 namespace EducationalTaskGenerator.Didactic
 {
     //вычисление границ сетки и форматир вопросов
-    public sealed class CrosswordFormatter
+    internal sealed class CrosswordFormatter
     {
         //вычисляет смещение левого верхнего угла и общие размеры сетки
-        public (int MinR, int MinC, int Rows, int Cols) GetBounds(List<PlacedWord> placed)
+        private (int MinR, int MinC, int Rows, int Cols) GetBounds(List<PlacedWord> placed)
         {
+            if (placed.Count == 0)
+                return (0, 0, 0, 0);
+
             int minR = placed[0].Row;
             int minC = placed[0].Col;
             int maxR = 0;

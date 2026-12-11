@@ -1,13 +1,8 @@
 ﻿using EducationalTaskGenerator.Common.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EducationalTaskGenerator.Didactic
 {
-    public sealed class CrosswordGridBuilder
+    internal sealed class CrosswordGridBuilder
     {
         private const int AnchorPool = 3; //из 3 самых длинных слов выбираем 1
         private readonly Random _random;
