@@ -28,7 +28,7 @@ namespace EducationalTaskGenerator.Tests
         }
 
         [TestMethod]
-        public void ExportNullTaskThrowsArgumentNullException()
+        public void ExportNullListThrowsArgumentException()
         {
             string filePath = GetTempPdfPath();
             List<GeneratedTask> tasks = null;
@@ -108,14 +108,6 @@ namespace EducationalTaskGenerator.Tests
 
             Assert.IsTrue(File.Exists(withoutAnswersPath));
             Assert.IsTrue(new FileInfo(withoutAnswersPath).Length < new FileInfo(withAnswersPath).Length);
-        }
-
-        [TestMethod]
-        public void ExportNullListThrowsArgumentException()
-        {
-            string filePath = GetTempPdfPath();
-            List<GeneratedTask> tasks = null;
-            Assert.ThrowsExactly<ArgumentException>(() => _exporter.Export(tasks, filePath));
         }
 
         [TestMethod]

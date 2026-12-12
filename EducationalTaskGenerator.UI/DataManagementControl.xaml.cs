@@ -407,6 +407,10 @@ namespace EducationalTaskGenerator.UI
                 topicItem.Tag is not Topic currentTopic)
                 return;
 
+            if (GradeComboBox.SelectedItem is ComboBoxItem gradeItem &&
+                int.TryParse(gradeItem.Tag?.ToString(), out int grade))
+                currentTopic.Grade = grade;
+
             if (SubjectComboBox.SelectedItem is ComboBoxItem subjectItem && subjectItem.Tag != null)
                 currentTopic.Subject = subjectItem.Tag.ToString()!;
 

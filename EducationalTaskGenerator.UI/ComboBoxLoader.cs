@@ -26,7 +26,15 @@ namespace EducationalTaskGenerator.UI
             foreach (string folderName in _repository.GetSubjects(grade))
             {
                 var topics = _repository.GetTopics(grade, folderName);
-                string displayName = topics.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t.Subject))?.Subject ?? folderName;
+                string displayName = folderName;
+                foreach (Topic t in topics)
+                {
+                    if (!string.IsNullOrWhiteSpace(t.Subject))
+                    {
+                        displayName = t.Subject;
+                        break;
+                    }
+                }
 
                 subjectBox.Items.Add(new ComboBoxItem
                 {

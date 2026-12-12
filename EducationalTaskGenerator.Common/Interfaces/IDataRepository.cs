@@ -2,7 +2,7 @@
 
 namespace EducationalTaskGenerator.Common.Interfaces
 {
-    public interface IDataRepository : ITopicReader, ITopicFileStorage
+    public interface IDataRepository : ITopicReader
     {
         void SaveTopic(Topic topic);
         void DeleteTopic(Topic topic);

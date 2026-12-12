@@ -9,15 +9,24 @@ namespace EducationalTaskGenerator.Management
         //путь к папке с данными (data)
         private readonly string _basePath;
 
-        // Конструктор для пользовательского интерфейса
-        public DataRepository() : this(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data"))
-        {
-        }
-
         // Конструктор для тестов
         public DataRepository(string basePath)
         {
             _basePath = basePath ?? throw new ArgumentNullException(nameof(basePath));
+        }
+
+        public DataRepository() : this(ResolveDefaultDataPath())
+        {
+        }
+
+        private static string ResolveDefaultDataPath()
+        {
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            string projectDataPath = Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\data"));
+
+            return Directory.Exists(projectDataPath)
+                ? projectDataPath
+                : Path.Combine(baseDir, "data");
         }
 
         //метод, вычисляет в какой файл сохранять тему
@@ -77,7 +86,6 @@ namespace EducationalTaskGenerator.Management
             if (topic.Grade <= 0 || string.IsNullOrWhiteSpace(topic.Subject))
                 throw new InvalidDataException("Некорректные данные темы (Grade или Subject)");
 
-            //удаляем по стандартному имени файла
             string expectedPath = GetTopicFilePath(topic);
             if (File.Exists(expectedPath))
             {
@@ -85,38 +93,8 @@ namespace EducationalTaskGenerator.Management
                 return;
             }
 
-            //если файл по стандартному пути не нашелся, ищем вручную по содержимому папки
-            string folderPath = Path.Combine(_basePath, $"{topic.Grade}_class", topic.Subject);
-            if (Directory.Exists(folderPath))
-            {
-                foreach (string file in Directory.GetFiles(folderPath, "*.json"))
-                {
-                    try
-                    {
-                        string json = File.ReadAllText(file);
-                        Topic? parsed = JsonSerializer.Deserialize<Topic>(json, JsonSettings.DefaultOptions);
-
-                        if (parsed != null && string.Equals(parsed.Name, topic.Name, StringComparison.OrdinalIgnoreCase))
-                        {
-                            File.Delete(file);
-                            return;
-                        }
-                    }
-                    catch (JsonException)
-                    {
-                        //если файл битый, мы не можем узнать его тему
-                        //пропускаем
-                    }
-                    catch (IOException ex)
-                    {
-                        //если файл занят другим процессом, сообщаем об ошибке
-                        throw new IOException($"Не удалось прочитать файл {file} для проверки темы", ex);
-                    }
-                }
-            }
-
-            //если тема не найдена, то сообщаем об ошибке
-            throw new FileNotFoundException($"Тема '{topic.Name}' не найдена для удаления в папке {topic.Grade}_class/{topic.Subject}");
+            throw new FileNotFoundException(
+                $"Тема '{topic.Name}' не найдена для удаления в папке {topic.Grade}_class/{topic.Subject}");
         }
 
         //метод получения списка предметов для класса

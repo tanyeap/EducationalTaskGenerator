@@ -48,7 +48,7 @@ namespace EducationalTaskGenerator.UI
                 return "";
 
             string trimmed = subject.Trim();
-            if (SubjectAbbreviations.TryGetValue(trimmed, out string? shortName))
+            if (SubjectAbbreviations.TryGetValue(trimmed, out string shortName))
                 return shortName;
 
             return ToCompactPascalCase(trimmed, 16);
@@ -68,7 +68,7 @@ namespace EducationalTaskGenerator.UI
                 return "";
 
             string trimmed = taskType.Trim();
-            if (TaskTypeLabels.TryGetValue(trimmed, out string? label))
+            if (TaskTypeLabels.TryGetValue(trimmed, out string label))
                 return label;
 
             return ToCompactPascalCase(trimmed, 16);

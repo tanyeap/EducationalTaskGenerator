@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using EducationalTaskGenerator.Common.Interfaces;
+﻿using EducationalTaskGenerator.Common.Interfaces;
 using EducationalTaskGenerator.Common.Models;
 
 namespace EducationalTaskGenerator.Didactic
@@ -9,7 +6,7 @@ namespace EducationalTaskGenerator.Didactic
     public class MatchingGenerator : ITaskGenerator
     {
         private readonly Random _random;
-        public MatchingGenerator(Random random = null)
+        public MatchingGenerator(Random? random = null)
         {
             _random = random ?? new Random();
         }
@@ -93,11 +90,11 @@ namespace EducationalTaskGenerator.Didactic
                 .ToList();
 
             //Возвращаем готовое задание
-            return new GeneratedTask
+            return new MatchingTask
             {
                 VariantNumber = variantNumber,
                 Title = "Сопоставление понятий: " + topic.Name,
-                Instructions = "Соотнесите понятия из левой колонки с определениями из правой.",
+                Instructions = "Соедините стрелкой понятия из левой колонки с определениями из правой.",
                 MatchingLeftColumn = concepts,
                 MatchingRightColumn = definitions,
                 Content = string.Join(Environment.NewLine, contentLines),
