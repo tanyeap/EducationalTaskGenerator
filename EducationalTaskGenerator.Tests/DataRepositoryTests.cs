@@ -94,28 +94,33 @@ public class DataRepositoryTests
         Assert.AreEqual("Хорошая тема", topics[0].Name);
     }
 
-    ////Обработка отсутствующих файлов при прямом вызове LoadTopic
-    //[TestMethod]
-    //public void LoadTopic_MissingFile_ThrowsFileNotFoundException()
-    //{
-    //    string nonExistentPath = Path.Combine(_tempFolderPath, "no_such_file.json");
+    [TestMethod]
+    public void SaveTopic_WithDifferentFileName_UpdatesExistingFile()
+    {
+        //создаем файл с именем "old_name.json", но внутри Name = "Новая тема"
+        string folder = Path.Combine(_tempFolderPath, "3_class", "Математика");
+        Directory.CreateDirectory(folder);
+        string oldPath = Path.Combine(folder, "old_name.json");
+        File.WriteAllText(oldPath, @"{ ""name"": ""Новая тема"", ""terms"": [] }");
 
-    //    Assert.ThrowsExactly<FileNotFoundException>(() => _repository.LoadTopic(nonExistentPath));
-    //}
+        //пытаемся сохранить тему с таким же Name
+        var topic = new Topic { Grade = 3, Subject = "Математика", Name = "Новая тема" };
+        _repository.SaveTopic(topic);
 
-    ////Успешная загрузка одной темы через LoadTopic
-    //[TestMethod]
-    //public void LoadTopic_ValidPath_ReturnsTopic()
-    //{
-    //    CreateTopicJsonFile(5, "Математика", "Дроби", "Дроби", 4);
-    //    string filePath = Path.Combine(_tempFolderPath, "5_class", "Математика", "Дроби.json");
+        //проверяем, что старый файл перезаписался, а новый не создался
+        Assert.IsTrue(File.Exists(oldPath), "Старый файл должен существовать");
 
-    //    var topic = _repository.LoadTopic(filePath);
+        string newPath = Path.Combine(folder, "Новая тема.json");
+        Assert.IsFalse(File.Exists(newPath), "Новый файл не должен создаваться");
+    }
 
-    //    Assert.IsNotNull(topic);
-    //    Assert.AreEqual("Дроби", topic.Name);
-    //    Assert.AreEqual(4, topic.Terms.Count);
-    //}
+    // Обработка ошибки, если файл для удаления не найден
+    [TestMethod]
+    public void DeleteTopic_MissingTopic_ThrowsFileNotFoundException()
+    {
+        var topic = new Topic { Grade = 3, Subject = "Русский язык", Name = "Несуществующая тема" };
+        Assert.ThrowsExactly<FileNotFoundException>(() => _repository.DeleteTopic(topic));
+    }
 
     //Сохранение темы на диск (SaveTopic)
     [TestMethod]
