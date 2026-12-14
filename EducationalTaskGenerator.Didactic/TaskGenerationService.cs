@@ -17,55 +17,56 @@ namespace EducationalTaskGenerator.Didactic
         //метод принимает настройки, достает данные и создает N вариантов задания
         public List<GeneratedTask> GenerateTasks(TaskConfiguration config)
         {
+            //загружаем тему
+            Topic mainTopic = LoadValidatedTopic(config);
+
+            List<string> categoryWords = new List<string>();        //слова из основной темы
+            List<Topic> allTopics = new List<Topic>();              //все темы класса и предмета
+
+            if (string.Equals(config.TaskType, "OddOneOut", StringComparison.OrdinalIgnoreCase))
+            {
+                categoryWords = mainTopic.Terms.Select(t => t.Word).ToList();
+                allTopics = _repository.GetTopics(config.Grade, config.Subject);
+            }
+            //список со всеми вариантами задания
+            var result = new List<GeneratedTask>();
+            //создаем нужное количество вариантов
+            for (int i = 0; i < config.VariantsCount; i++)
+            {
+                Topic preparedTopic = string.Equals(config.TaskType, "OddOneOut", StringComparison.OrdinalIgnoreCase)
+                    ? PrepareOddOneOutTopic(mainTopic, allTopics)
+                    : mainTopic;
+
+                //выбираем генератор по нужный тип задания
+                ITaskGenerator generator = CreateGenerator(config.TaskType, categoryWords);
+                //создаем один вариант
+                GeneratedTask task = generator.Generate(preparedTopic);
+                task.VariantNumber = i + 1;     //подставляем номер варианта
+                result.Add(task);
+            }
+
+            return result;
+        }
+        //проверяем настройки и находим нужную тему в репозитории
+        private Topic LoadValidatedTopic(TaskConfiguration config)
+        {
             if (config == null)
                 throw new ArgumentNullException(nameof(config));
 
             if (config.VariantsCount < 1)
                 throw new ArgumentException("Количество вариантов должно быть не меньше 1", nameof(config));
 
-            //получаем все темы для выбранного класса и предмета из репозитория
+            //получаем список тем для класса и предмета
             var topics = _repository.GetTopics(config.Grade, config.Subject);
             if (topics == null || topics.Count == 0)
                 throw new InvalidOperationException($"Для класса {config.Grade} и предмета «{config.Subject}» не найдено ни одной темы");
 
-            // поиск конкретной темы проходит через репозиторий
+            //ищем определенную тему по названию
             Topic? mainTopic = _repository.GetTopic(config.Grade, config.Subject, config.Topic);
-
             if (mainTopic == null)
                 throw new InvalidOperationException($"Тема «{config.Topic}» не найдена");
 
-            //готовим список «своих» слов (нужно для «найди лишнее»)
-            //делаем это 1 раз до цикла
-            List<string> categoryWords = new List<string>();
-            List<Topic> allTopics = new List<Topic>();
-
-            if (string.Equals(config.TaskType, "OddOneOut", StringComparison.OrdinalIgnoreCase))
-            {
-                categoryWords = mainTopic.Terms.Select(t => t.Word).ToList();
-
-                // только для "Найди лишнее" нам нужны ещё и остальные темы предмета
-                allTopics = _repository.GetTopics(config.Grade, config.Subject);
-            }
-
-            //генерируем нужное колво вариантов задания
-            var result = new List<GeneratedTask>();
-            for (int i = 0; i < config.VariantsCount; i++)
-            {
-                //для каждого вар мы заново выбираем случ лишнее слово, чтобы они не были одинаковыми
-                Topic preparedTopic = mainTopic;
-                if (string.Equals(config.TaskType, "OddOneOut", StringComparison.OrdinalIgnoreCase))
-                {
-                    preparedTopic = PrepareOddOneOutTopic(mainTopic, allTopics);
-                }
-
-                ITaskGenerator generator = CreateGenerator(config.TaskType, categoryWords);
-                //запускаем генерацию(если понятий не хватает, ошибка)
-                GeneratedTask task = generator.Generate(preparedTopic);
-                task.VariantNumber = i + 1;
-                result.Add(task);
-            }
-
-            return result;
+            return mainTopic;
         }
 
         private ITaskGenerator CreateGenerator(string type, List<string> categoryWords)
