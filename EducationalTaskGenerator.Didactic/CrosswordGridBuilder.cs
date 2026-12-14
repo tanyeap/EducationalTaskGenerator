@@ -78,68 +78,49 @@ namespace EducationalTaskGenerator.Didactic
             List<PlacedWord> placed,
             Dictionary<(int, int), char> cells)
         {
+            var candidates = CollectCandidates(upperWord, placed, cells);
+            if (candidates.Count == 0)
+                return null;
+
+            return PickBalancedCandidate(candidates, placed);
+        }
+
+        private List<PlacedWord> CollectCandidates(
+            string upperWord,
+            List<PlacedWord> placed,
+            Dictionary<(int, int), char> cells)
+        {
             var candidates = new List<PlacedWord>();
             foreach (var anchor in placed) //перебираем все уже стоящие слова
             {
                 for (int i = 0; i < anchor.GridWord.Length; i++)
                 {
-                    int anchorRow, anchorCol;
-                    if (anchor.Horizontal)
-                    {
-                        anchorRow = anchor.Row;
-                        anchorCol = anchor.Col + i;
-                    }
-                    else
-                    {
-                        anchorRow = anchor.Row + i;
-                        anchorCol = anchor.Col;
-                    }
-
+                    int anchorRow = anchor.Horizontal ? anchor.Row : anchor.Row + i;
+                    int anchorCol = anchor.Horizontal ? anchor.Col + i : anchor.Col;
                     //и все буквы нового слова, ищем совпадение
                     for (int j = 0; j < upperWord.Length; j++)
                     {
                         if (upperWord[j] != anchor.GridWord[i]) continue;
-                        PlacedWord candidate; //новое слово ставим перпенд
-                        if (anchor.Horizontal)
+                        var candidate = new PlacedWord 
                         {
-                            candidate = new PlacedWord //ставим новое слово вертикал
-                            {
-                                GridWord = upperWord,
-                                Horizontal = false,
-                                Row = anchorRow - j,
-                                Col = anchorCol
-                            };
-                        }
-                        else
-                        {
-                            candidate = new PlacedWord //ставим новое слово гориз
-                            {
-                                GridWord = upperWord,
-                                Horizontal = true,
-                                Row = anchorRow,
-                                Col = anchorCol - j
-                            };
-                        }
+                            GridWord = upperWord,
+                            Horizontal = !anchor.Horizontal,
+                            Row = anchor.Horizontal ? anchorRow - j : anchorRow,
+                            Col = anchor.Horizontal ? anchorCol : anchorCol - j
+                        };
                         //проверяем, что слова не слипнутся
                         if (CanPlace(candidate, cells) && !HasSameDirectionOverlap(candidate, placed))
-                        {
                             candidates.Add(candidate);
-                        }
                     }
                 }
             }
+            return candidates;
+        }
 
-            if (candidates.Count == 0)
-                return null;
-
-            //cчитаем каких слов сейчас меньше(гориз или вертик)
-            int horizCount = 0;
-            int vertCount = 0;
-            foreach (var p in placed)
-            {
-                if (p.Horizontal) horizCount++;
-                else vertCount++;
-            }
+        private PlacedWord PickBalancedCandidate(List<PlacedWord> candidates, List<PlacedWord> placed)
+        {
+            int horizCount = placed.Count(p => p.Horizontal);
+            int vertCount = placed.Count - horizCount;
             bool preferHorizontal = horizCount <= vertCount;
             foreach (var c in candidates) //cначала ищем вариант нужного направления для баланса
             {
@@ -148,6 +129,7 @@ namespace EducationalTaskGenerator.Didactic
             }
             return candidates[0]; //если нет берем любой допустимый
         }
+
 
         //можно ли слово поставить в cells
         private bool CanPlace(PlacedWord w, Dictionary<(int, int), char> cells)
