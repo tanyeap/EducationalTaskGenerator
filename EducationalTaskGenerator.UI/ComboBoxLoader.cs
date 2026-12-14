@@ -1,13 +1,22 @@
 ﻿using EducationalTaskGenerator.Common.Interfaces;
 using EducationalTaskGenerator.Common.Models;
 using System;
-using System.Linq;
+using System.Collections.Generic;
 using System.Windows.Controls;
 
 namespace EducationalTaskGenerator.UI
 {
     public class ComboBoxLoader
     {
+        private static readonly Dictionary<string, string> SubjectDisplayNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["environmental"] = "Окружающий мир",
+            ["environment"] = "Окружающий мир",
+            ["literature"] = "Литературное чтение",
+            ["math"] = "Математика",
+            ["russian"] = "Русский язык"
+        };
+
         private readonly IDataRepository _repository;
 
         public ComboBoxLoader(IDataRepository repository)
@@ -25,16 +34,7 @@ namespace EducationalTaskGenerator.UI
 
             foreach (string folderName in _repository.GetSubjects(grade))
             {
-                var topics = _repository.GetTopics(grade, folderName);
-                string displayName = folderName;
-                foreach (Topic t in topics)
-                {
-                    if (!string.IsNullOrWhiteSpace(t.Subject))
-                    {
-                        displayName = t.Subject;
-                        break;
-                    }
-                }
+                string displayName = GetSubjectDisplayName(grade, folderName);
 
                 subjectBox.Items.Add(new ComboBoxItem
                 {
@@ -68,6 +68,20 @@ namespace EducationalTaskGenerator.UI
 
             if (topicBox.Items.Count > 0)
                 topicBox.SelectedIndex = 0;
+        }
+
+        private string GetSubjectDisplayName(int grade, string folderName)
+        {
+            if (SubjectDisplayNames.TryGetValue(folderName, out string mappedName))
+                return mappedName;
+
+            foreach (Topic t in _repository.GetTopics(grade, folderName))
+            {
+                if (!string.IsNullOrWhiteSpace(t.Subject))
+                    return t.Subject;
+            }
+
+            return folderName;
         }
     }
 }
