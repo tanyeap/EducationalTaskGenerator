@@ -66,7 +66,7 @@ namespace EducationalTaskGenerator.Export
             page.Size(PageSizes.A4);
             page.Margin(isCompact ? 1.0f : 1.4f, Unit.Centimetre);
             page.PageColor(Colors.White);
-            page.DefaultTextStyle(x => x.FontSize(12));
+            page.DefaultTextStyle(x => x.FontSize(14));
         }
 
         private void RenderFooter(PageDescriptor page)
@@ -87,7 +87,10 @@ namespace EducationalTaskGenerator.Export
                 var task = tasks[i];
                 var renderer = ResolveRenderer(task);
 
-                column.Item().ShowEntire().Column(card => renderer.Render(card, task));
+                if (task is CrosswordTask)
+                    column.Item().Column(card => renderer.Render(card, task));
+                else
+                    column.Item().ShowEntire().Column(card => renderer.Render(card, task));
 
                 if (i < tasks.Count - 1)
                     RenderTaskSeparator(column, task is CrosswordTask);

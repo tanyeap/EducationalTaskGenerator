@@ -24,13 +24,13 @@ namespace EducationalTaskGenerator.Export
         {
             card.Item().Row(header =>
             {
-                header.RelativeItem().Text(task.Title).FontSize(13.5f).Bold();
+                header.RelativeItem().Text(task.Title).FontSize(15.5f).Bold();
                 header.AutoItem().Text($"Вариант № {task.VariantNumber}")
-                    .FontSize(12f).SemiBold().FontColor(Colors.Grey.Darken2);
+                    .FontSize(14f).SemiBold().FontColor(Colors.Grey.Darken2);
             });
 
             if (!string.IsNullOrWhiteSpace(task.Instructions))
-                card.Item().PaddingTop(3).Text($"Задание: {task.Instructions}").FontSize(12f).Italic();
+                card.Item().PaddingTop(3).Text($"Задание: {task.Instructions}").FontSize(14f).Italic();
         }
 
         private void RenderMatchingTable(ColumnDescriptor card, List<string> leftCol, List<string> rightCol)
@@ -50,9 +50,9 @@ namespace EducationalTaskGenerator.Export
                     string termText = r < leftCol.Count ? $"{leftCol[r]}  •" : "";
                     string defText = r < rightCol.Count ? $"•  {rightCol[r]}" : "";
 
-                    table.Cell().PaddingVertical(3.5f).AlignMiddle().Text(termText).FontSize(12f);
+                    table.Cell().PaddingVertical(3.5f).AlignMiddle().Text(termText).FontSize(14f);
                     table.Cell();
-                    table.Cell().PaddingVertical(3.5f).AlignMiddle().Text(defText).FontSize(12f).LineHeight(1.2f);
+                    table.Cell().PaddingVertical(3.5f).AlignMiddle().Text(defText).FontSize(14f).LineHeight(1.2f);
                 }
             });
         }
