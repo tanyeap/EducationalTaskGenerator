@@ -139,4 +139,45 @@ public class DataRepositoryTests
         string expectedPath = Path.Combine(_tempFolderPath, "4_class", "Окружающий мир", "Растения.json");
         Assert.IsTrue(File.Exists(expectedPath));  
     }
+
+    // Сохранение темы с точкой на конце не должно перезаписывать существующую тему
+    [TestMethod]
+    public void SaveTopic_TrailingDotName_SavesSeparatelyWithoutOverwriting()
+    {
+        var firstTopic = new Topic
+        {
+            Grade = 3,
+            Subject = "Русский язык",
+            Name = "Тема",
+            IsBuiltIn = false,
+            Terms = new List<Term>
+            {
+                new Term { Word = "Слово1", Definition = "Определение1" },
+                new Term { Word = "Слово2", Definition = "Определение2" }
+            }
+        };
+
+        var secondTopic = new Topic
+        {
+            Grade = 3,
+            Subject = "Русский язык",
+            Name = "Тема.",
+            IsBuiltIn = false,
+            Terms = new List<Term>()
+        };
+
+        _repository.SaveTopic(firstTopic);
+        _repository.SaveTopic(secondTopic);
+
+        string folder = Path.Combine(_tempFolderPath, "3_class", "Русский язык");
+        Assert.AreEqual(2, Directory.GetFiles(folder, "*.json").Length);
+
+        var loadedFirst = _repository.GetTopic(3, "Русский язык", "Тема");
+        var loadedSecond = _repository.GetTopic(3, "Русский язык", "Тема.");
+
+        Assert.IsNotNull(loadedFirst);
+        Assert.IsNotNull(loadedSecond);
+        Assert.AreEqual(2, loadedFirst.Terms.Count);
+        Assert.AreEqual(0, loadedSecond.Terms.Count);
+    }
 }
