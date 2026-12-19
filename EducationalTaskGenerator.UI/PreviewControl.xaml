@@ -47,9 +47,9 @@
             </Border.Effect>
             <Grid>
                 <StackPanel x:Name="PlaceholderPanel" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="Здесь появится предпросмотр задания" FontSize="16" FontWeight="SemiBold"
+                    <TextBlock Text="Здесь появится предпросмотр задания" FontSize="{DynamicResource SubheaderFontSize}" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextColor}" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Нажмите «Сгенерировать» в левом меню" FontSize="14" 
+                    <TextBlock Text="Нажмите «Сгенерировать» в левом меню" FontSize="{DynamicResource BaseFontSize}"
                        Foreground="{DynamicResource TextMutedColor}"
                        HorizontalAlignment="Center" Margin="0,5,0,0"/>
                 </StackPanel>

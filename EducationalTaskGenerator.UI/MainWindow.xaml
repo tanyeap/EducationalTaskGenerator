@@ -7,151 +7,248 @@
         mc:Ignorable="d"
         Title="Учебный конструктор"
         Icon="/book_icon256.ico"
-        Height="700" Width="1000"
+        Height="720" Width="1000"
         MinHeight="680" MinWidth="880"
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI"
-        FontSize="14" Foreground="{DynamicResource TextColor}">
-    
-    <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="0"
-                      ResizeBorderThickness="6"
-                      CornerRadius="12"
-                      GlassFrameThickness="0"/>
-    </WindowChrome.WindowChrome>
-    <Border x:Name="RootBorder" Background="{DynamicResource BgColor}" CornerRadius="12" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="50"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
+        FontSize="14" Foreground="{DynamicResource TextColor}"
+        Background="{DynamicResource BgColor}">
 
-            <!-- верх -->
-            <Grid Grid.Row="0" MouseLeftButtonDown="DragWindow" Background="Transparent">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="220"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+    <!-- основа -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="155"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-                <TextBlock Text="Учебный конструктор" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="20,0,0,0" Foreground="{DynamicResource TextColor}"/>
+        <!-- меню сбоку -->
+        <Border Background="{DynamicResource SidebarBgColor}"
+                BorderBrush="{DynamicResource BorderColor}"
+                BorderThickness="0,0,1,0">
+            <Grid Margin="10,20,10,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,15,0">
-                    <Button x:Name="ThemeToggleButton" Content="Светлая" FontSize="12" Margin="0,0,20,0" 
-                        VerticalAlignment="Center" Style="{StaticResource HeaderIconButtonStyle}"
-                        Click="ThemeToggleButton_Click"/>
+                <!-- навигация с иконками -->
+                <StackPanel Grid.Row="0">
+                    <RadioButton Style="{StaticResource ToggleButtonStyle}" IsChecked="True" MinHeight="64" Margin="0,0,0,10"
+                                 Checked="NavGenerator_Checked"
+                                 Click="NavGenerator_Click">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                            <TextBlock Text="Генератор заданий" TextAlignment="Center" TextWrapping="Wrap" FontSize="12"/>
+                        </StackPanel>
+                    </RadioButton>
 
-                    <Border Width="1" Height="20" Background="{DynamicResource BorderColor}" Margin="0,0,20,0"/>
+                    <RadioButton x:Name="DataNavRadioButton" Style="{StaticResource ToggleButtonStyle}" MinHeight="64" Margin="0,0,0,10"
+                                 Checked="NavData_Checked">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE82D;" FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                            <TextBlock Text="Управление данными" TextAlignment="Center" TextWrapping="Wrap" FontSize="12"/>
+                        </StackPanel>
+                    </RadioButton>
 
-                    <Button Content="A-" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" 
-                        Style="{StaticResource HeaderIconButtonStyle}" Click="DecreaseFontButton_Click"/>
-                    <Button Content="A" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center" 
-                        Style="{StaticResource HeaderIconButtonStyle}" Click="NormalFontButton_Click"/>
-                    <Button Content="A+" FontSize="16" Margin="0,0,20,0" VerticalAlignment="Center" 
-                        Style="{StaticResource HeaderIconButtonStyle}" Click="IncreaseFontButton_Click"/>
+                    <RadioButton Style="{StaticResource ToggleButtonStyle}" MinHeight="64"
+                                 Checked="NavAbout_Checked">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                            <TextBlock Text="О программе" TextAlignment="Center" TextWrapping="Wrap" FontSize="12"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
 
-                    <Button Content="—" Width="30" Height="30" Style="{StaticResource HeaderIconButtonStyle}" Click="MinimizeWindow"/>
-                    <Button Content="☐" Width="30" Height="30" Style="{StaticResource HeaderIconButtonStyle}" Click="MaximizeWindow"/>
-                    <Button Content="✕" Width="30" Height="30" Style="{StaticResource HeaderIconButtonStyle}" Click="CloseWindow"/>
+                <!-- тема и размер шрифта -->
+                <StackPanel Grid.Row="1">
+                    <Border Height="1" Background="{DynamicResource BorderColor}" Margin="0,0,0,12"/>
+
+                    <Button x:Name="ThemeToggleButton" Height="34" Margin="0,0,0,8"
+                            ToolTip="Переключить светлую и тёмную тему"
+                            Style="{StaticResource HeaderIconButtonStyle}"
+                            Click="ThemeToggleButton_Click">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="ThemeIconText" Text="&#xE706;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="ThemeLabelText" Text="Светлая" FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <UniformGrid Columns="3">
+                        <Button Content="A-" FontSize="12" Height="30"
+                                ToolTip="Уменьшить шрифт"
+                                Style="{StaticResource HeaderIconButtonStyle}"
+                                Click="DecreaseFontButton_Click"/>
+                        <Button Content="A" FontSize="14" Height="30"
+                                ToolTip="Обычный размер шрифта"
+                                Style="{StaticResource HeaderIconButtonStyle}"
+                                Click="NormalFontButton_Click"/>
+                        <Button Content="A+" FontSize="16" Height="30"
+                                ToolTip="Увеличить шрифт"
+                                Style="{StaticResource HeaderIconButtonStyle}"
+                                Click="IncreaseFontButton_Click"/>
+                    </UniformGrid>
                 </StackPanel>
             </Grid>
+        </Border>
 
-            <!-- основа -->
-            <Grid Grid.Row="1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="140"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+        <!-- центр -->
+        <Grid Grid.Column="1">
+            <!-- 1. экран генератора -->
+            <ScrollViewer x:Name="GeneratorPanel" Margin="30,20,30,20" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Создание задания" FontSize="{DynamicResource TitleFontSize}" FontWeight="Bold" Foreground="{DynamicResource TextColor}"/>
+                    <TextBlock Text="Выберите параметры будущего задания" FontSize="{DynamicResource BaseFontSize}" Foreground="{DynamicResource TextMutedColor}" Margin="0,5,0,20"/>
 
-                <!-- меню сбоку -->
-                <Border Background="{DynamicResource SidebarBgColor}" CornerRadius="0,0,0,12">
-                    <StackPanel Margin="10,20,10,0">
-                        <RadioButton Style="{StaticResource ToggleButtonStyle}" IsChecked="True" Height="50" Margin="0,0,0,10"
-                            Checked="NavGenerator_Checked">
-                            <TextBlock Text="Генератор заданий" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
-                        </RadioButton>
-                        <RadioButton x:Name="DataNavRadioButton" Style="{StaticResource ToggleButtonStyle}" Height="50" Margin="0,0,0,10"
-                             Checked="NavData_Checked">
-                            <TextBlock Text="Управление данными" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ToggleButtonStyle}" Height="50"
-                            Checked="NavAbout_Checked">
-                            <TextBlock Text="О программе" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
-                        </RadioButton>
-                    </StackPanel>
-                </Border>
-
-                <!-- центр -->
-                <Grid Grid.Column="1">
-                    <!-- 1. экран генератора -->
-                    <ScrollViewer x:Name="GeneratorPanel" Margin="30,10,30,20" VerticalScrollBarVisibility="Auto">
+                    <Border Background="{DynamicResource CardBgColor}" CornerRadius="12" Padding="28" Effect="{StaticResource CardShadow}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
                         <StackPanel>
-                            <TextBlock Text="Создание задания" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextColor}"/>
-                            <TextBlock Text="Выберите параметры будущего задания" FontSize="14" Foreground="{DynamicResource TextMutedColor}" Margin="0,5,0,20"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" MinWidth="180"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" MinHeight="48"/>
+                                    <RowDefinition Height="Auto" MinHeight="48"/>
+                                    <RowDefinition Height="Auto" MinHeight="48"/>
+                                    <RowDefinition Height="Auto" MinHeight="48"/>
+                                </Grid.RowDefinitions>
 
-                            <Border Background="{DynamicResource CardBgColor}" CornerRadius="12" Padding="30" Effect="{StaticResource CardShadow}">
-                                <StackPanel>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="180"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="50"/>
-                                            <RowDefinition Height="50"/>
-                                            <RowDefinition Height="50"/>
-                                            <RowDefinition Height="50"/>
-                                            <RowDefinition Height="50"/>
-                                        </Grid.RowDefinitions>
+                                <TextBlock Text="Класс" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0" FontSize="{DynamicResource BaseFontSize}" Foreground="{DynamicResource TextColor}"/>
+                                <ComboBox x:Name="GradeComboBox" Grid.Row="0" Grid.Column="1" MinHeight="35" Margin="0,5" VerticalContentAlignment="Center"
+                                          SelectionChanged="GradeComboBox_SelectionChanged">
+                                    <ComboBoxItem Content="1 класс" Tag="1"/>
+                                    <ComboBoxItem Content="2 класс" Tag="2"/>
+                                    <ComboBoxItem Content="3 класс" Tag="3"/>
+                                    <ComboBoxItem Content="4 класс" Tag="4"/>
+                                </ComboBox>
 
-                                        <TextBlock Text="Класс" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>
-                                        <ComboBox x:Name="GradeComboBox" Grid.Row="0" Grid.Column="1" Height="35" VerticalContentAlignment="Center"
-                                            SelectionChanged="GradeComboBox_SelectionChanged">
-                                            <ComboBoxItem Content="1 класс" Tag="1"/>
-                                            <ComboBoxItem Content="2 класс" Tag="2"/>
-                                            <ComboBoxItem Content="3 класс" Tag="3"/>
-                                            <ComboBoxItem Content="4 класс" Tag="4"/>
-                                        </ComboBox>
+                                <TextBlock Text="Предмет" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0" FontSize="{DynamicResource BaseFontSize}" Foreground="{DynamicResource TextColor}"/>
+                                <ComboBox x:Name="SubjectComboBox" Grid.Row="1" Grid.Column="1" MinHeight="35" Margin="0,5" VerticalContentAlignment="Center"
+                                          SelectionChanged="SubjectComboBox_SelectionChanged"/>
 
-                                        <TextBlock Text="Предмет" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>
-                                        <ComboBox x:Name="SubjectComboBox" Grid.Row="1" Grid.Column="1" Height="35" VerticalContentAlignment="Center"
-                                            SelectionChanged="SubjectComboBox_SelectionChanged"/>
+                                <TextBlock Text="Тема" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0" FontSize="{DynamicResource BaseFontSize}" Foreground="{DynamicResource TextColor}"/>
+                                <ComboBox x:Name="TopicComboBox" Grid.Row="2" Grid.Column="1" MinHeight="35" Margin="0,5" VerticalContentAlignment="Center"
+                                          SelectionChanged="TopicComboBox_SelectionChanged"/>
 
-                                        <TextBlock Text="Тема" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>
-                                        <ComboBox x:Name="TopicComboBox" Grid.Row="2" Grid.Column="1" Height="35" VerticalContentAlignment="Center"/>
+                                <TextBlock Text="Количество вариантов" Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0" FontSize="{DynamicResource BaseFontSize}" Foreground="{DynamicResource TextColor}"/>
+                                <ComboBox x:Name="VariantsTextBox" Grid.Row="3" Grid.Column="1" MinHeight="35" Margin="0,5" VerticalContentAlignment="Center">
+                                    <ComboBoxItem Content="1"/>
+                                    <ComboBoxItem Content="2" IsSelected="True"/>
+                                    <ComboBoxItem Content="3"/>
+                                </ComboBox>
+                            </Grid>
 
-                                        <TextBlock Text="Вид задания" Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>
-                                        <ComboBox x:Name="TaskTypeComboBox" Grid.Row="3" Grid.Column="1" Height="35" VerticalContentAlignment="Center">
-                                            <ComboBoxItem Content="Соответствие" Tag="Matching" IsSelected="True"/>
-                                            <ComboBoxItem Content="Кроссворд" Tag="Crossword"/>
-                                            <ComboBoxItem Content="Найди лишнее" Tag="OddOneOut"/>
-                                        </ComboBox>
+                            <!-- карточки выбора вида задания -->
+                            <TextBlock Text="Вид задания" FontSize="{DynamicResource BaseFontSize}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextColor}" Margin="0,16,0,10"/>
 
-                                        <TextBlock Text="Количество вариантов" Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextColor}"/>
-                                        <ComboBox x:Name="VariantsTextBox" Grid.Row="4" Grid.Column="1" Height="35" VerticalContentAlignment="Center">
-                                            <ComboBoxItem Content="1"/>
-                                            <ComboBoxItem Content="2" IsSelected="True"/>
-                                            <ComboBoxItem Content="3"/>
-                                        </ComboBox>
-                                    </Grid>
+                            <UniformGrid Columns="3">
+                                <!-- 1. Соответствие -->
+                                <RadioButton x:Name="MatchingCardRadio" GroupName="TaskTypeGroup" Tag="Matching"
+                                             IsChecked="True" Margin="0,0,8,0"
+                                             Style="{StaticResource TaskCardRadioStyle}"
+                                             Checked="TaskTypeCard_Checked">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Canvas Width="56" Height="30" Margin="0,0,0,8" HorizontalAlignment="Center">
+                                            <Border Canvas.Left="0" Canvas.Top="3" Width="16" Height="4" CornerRadius="2" Background="{DynamicResource TextMutedColor}"/>
+                                            <Border Canvas.Left="0" Canvas.Top="13" Width="16" Height="4" CornerRadius="2" Background="{DynamicResource TextMutedColor}"/>
+                                            <Border Canvas.Left="0" Canvas.Top="23" Width="16" Height="4" CornerRadius="2" Background="{DynamicResource TextMutedColor}"/>
 
-                                    <Button x:Name="GenerateButton" Content="Сгенерировать" Style="{StaticResource PrimaryButtonStyle}" Height="50" Margin="0,30,0,0" Click="GenerateButton_Click"/>
+                                            <Line X1="19" Y1="5" X2="37" Y2="15" Stroke="{DynamicResource PrimaryColor}" StrokeThickness="1.4"/>
+                                            <Line X1="19" Y1="15" X2="37" Y2="25" Stroke="{DynamicResource BorderColor}" StrokeThickness="1.2"/>
+                                            <Line X1="19" Y1="25" X2="37" Y2="5" Stroke="{DynamicResource BorderColor}" StrokeThickness="1.2"/>
+
+                                            <Border Canvas.Left="39" Canvas.Top="3" Width="17" Height="4" CornerRadius="2" Background="{DynamicResource TextMutedColor}"/>
+                                            <Border Canvas.Left="39" Canvas.Top="13" Width="17" Height="4" CornerRadius="2" Background="{DynamicResource PrimaryColor}"/>
+                                            <Border Canvas.Left="39" Canvas.Top="23" Width="17" Height="4" CornerRadius="2" Background="{DynamicResource TextMutedColor}"/>
+                                        </Canvas>
+                                        <TextBlock Text="Соответствие" FontSize="{DynamicResource BaseFontSize}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="от 2 терминов" FontSize="11" Foreground="{DynamicResource TextMutedColor}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!-- 2. Кроссворд -->
+                                <RadioButton x:Name="CrosswordCardRadio" GroupName="TaskTypeGroup" Tag="Crossword"
+                                             Margin="4,0,4,0"
+                                             Style="{StaticResource TaskCardRadioStyle}"
+                                             Checked="TaskTypeCard_Checked">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <UniformGrid Rows="3" Columns="4" Width="44" Height="30" Margin="0,0,0,8" HorizontalAlignment="Center">
+                                            <Border/>
+                                            <Border BorderBrush="{DynamicResource PrimaryColor}" BorderThickness="1" Background="{DynamicResource CardBgColor}" Margin="0.5">
+                                                <TextBlock Text="1" FontSize="6.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}" Margin="1,-1,0,0"/>
+                                            </Border>
+                                            <Border/>
+                                            <Border/>
+
+                                            <Border BorderBrush="{DynamicResource PrimaryColor}" BorderThickness="1" Background="{DynamicResource CardBgColor}" Margin="0.5">
+                                                <TextBlock Text="2" FontSize="6.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}" Margin="1,-1,0,0"/>
+                                            </Border>
+                                            <Border BorderBrush="{DynamicResource PrimaryColor}" BorderThickness="1" Background="{DynamicResource ActiveItemColor}" Margin="0.5"/>
+                                            <Border BorderBrush="{DynamicResource PrimaryColor}" BorderThickness="1" Background="{DynamicResource CardBgColor}" Margin="0.5"/>
+                                            <Border BorderBrush="{DynamicResource PrimaryColor}" BorderThickness="1" Background="{DynamicResource CardBgColor}" Margin="0.5"/>
+
+                                            <Border/>
+                                            <Border BorderBrush="{DynamicResource PrimaryColor}" BorderThickness="1" Background="{DynamicResource CardBgColor}" Margin="0.5"/>
+                                            <Border/>
+                                            <Border/>
+                                        </UniformGrid>
+                                        <TextBlock Text="Кроссворд" FontSize="{DynamicResource BaseFontSize}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="от 3 слов" FontSize="11" Foreground="{DynamicResource TextMutedColor}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!-- 3. Найди лишнее -->
+                                <RadioButton x:Name="OddOneOutCardRadio" GroupName="TaskTypeGroup" Tag="OddOneOut"
+                                             Margin="8,0,0,0"
+                                             Style="{StaticResource TaskCardRadioStyle}"
+                                             Checked="TaskTypeCard_Checked">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <UniformGrid Rows="2" Columns="3" Width="46" Height="30" Margin="0,0,0,8" HorizontalAlignment="Center">
+                                            <Ellipse Width="9" Height="9" Fill="{DynamicResource TextMutedColor}" Opacity="0.45"/>
+                                            <Ellipse Width="9" Height="9" Fill="{DynamicResource TextMutedColor}" Opacity="0.45"/>
+                                            <Ellipse Width="9" Height="9" Fill="{DynamicResource TextMutedColor}" Opacity="0.45"/>
+                                            <Ellipse Width="9" Height="9" Fill="{DynamicResource TextMutedColor}" Opacity="0.45"/>
+                                            <Ellipse Width="10" Height="10" Fill="{DynamicResource PrimaryColor}"/>
+                                            <Ellipse Width="9" Height="9" Fill="{DynamicResource TextMutedColor}" Opacity="0.45"/>
+                                        </UniformGrid>
+                                        <TextBlock Text="Найди лишнее" FontSize="{DynamicResource BaseFontSize}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="от 5 терминов" FontSize="11" Foreground="{DynamicResource TextMutedColor}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
+
+                            <!-- плашка со счётчиком терминов -->
+                            <Border x:Name="TopicStatusBadge"
+                                    Background="{DynamicResource SidebarBgColor}"
+                                    BorderBrush="{DynamicResource BorderColor}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12,8"
+                                    Margin="0,16,0,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse x:Name="TopicStatusDot" Width="8" Height="8" Fill="#2E9B5B" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <TextBlock x:Name="TopicStatusText" Text="Выберите тему для проверки готовности"
+                                               FontSize="{DynamicResource BaseFontSize}" Foreground="{DynamicResource TextMutedColor}"
+                                               TextWrapping="Wrap" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
+
+                            <Button x:Name="GenerateButton" Content="Сгенерировать" Style="{StaticResource PrimaryButtonStyle}" MinHeight="48" Margin="0,18,0,0" Click="GenerateButton_Click"/>
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
 
-                    <!-- 2. экран управления данными -->
-                    <local:DataManagementControl x:Name="DataManagementPanel" Visibility="Collapsed" />
+            <!-- 2. экран управления данными -->
+            <local:DataManagementControl x:Name="DataManagementPanel" Visibility="Collapsed" />
 
-                    <!-- 3. экран предпросмотра PDF -->
-                    <local:PreviewControl x:Name="PreviewPanel" Visibility="Collapsed" />
+            <!-- 3. экран предпросмотра PDF -->
+            <local:PreviewControl x:Name="PreviewPanel" Visibility="Collapsed" />
 
-                    <!-- 4. экран с инструкцией -->
-                    <local:AboutControl x:Name="AboutPanel" Visibility="Collapsed" />
-                </Grid>
-            </Grid>
+            <!-- 4. экран с инструкцией -->
+            <local:AboutControl x:Name="AboutPanel" Visibility="Collapsed" />
         </Grid>
-    </Border>
+    </Grid>
 </Window>

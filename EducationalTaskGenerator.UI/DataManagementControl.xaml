@@ -14,14 +14,14 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,12">
-            <TextBlock Text="Управление данными" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextColor}"/>
-            <TextBlock Text="Добавление и редактирование учебных материалов" FontSize="13" Foreground="{DynamicResource TextMutedColor}" Margin="0,2,0,0"/>
+            <TextBlock Text="Управление данными" FontSize="{DynamicResource TitleFontSize}" FontWeight="Bold" Foreground="{DynamicResource TextColor}"/>
+            <TextBlock Text="Добавление и редактирование учебных материалов" FontSize="{DynamicResource BaseFontSize}" Foreground="{DynamicResource TextMutedColor}" Margin="0,2,0,0"/>
         </StackPanel>
 
         <Border Grid.Row="1" Background="{DynamicResource CardBgColor}" CornerRadius="10" Padding="20,16" Effect="{DynamicResource CardShadow}" Margin="0,0,0,12" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1">
             <StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                    <TextBlock Text="Навигация по справочнику" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextColor}" VerticalAlignment="Center"/>
+                    <TextBlock Text="Навигация по справочнику" FontWeight="SemiBold" FontSize="{DynamicResource SubheaderFontSize}" Foreground="{DynamicResource TextColor}" VerticalAlignment="Center"/>
                     <Border Style="{StaticResource HelpBadgeStyle}">
                         <Border.ToolTip>
                             <ToolTip MaxWidth="340">
@@ -37,30 +37,30 @@
 
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="115"/>
+                        <ColumnDefinition Width="Auto" MinWidth="115"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="38"/>
-                        <RowDefinition Height="38"/>
-                        <RowDefinition Height="38"/>
+                        <RowDefinition Height="Auto" MinHeight="38"/>
+                        <RowDefinition Height="Auto" MinHeight="38"/>
+                        <RowDefinition Height="Auto" MinHeight="38"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Класс" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextColor}"/>
+                    <TextBlock Text="Класс" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" FontSize="{DynamicResource BaseFontSize}" Foreground="{DynamicResource TextColor}"/>
                     <ComboBox x:Name="GradeComboBox" Grid.Row="0" Grid.Column="1"
-                        Height="32" VerticalContentAlignment="Center">
+                        MinHeight="32" Margin="0,3" VerticalContentAlignment="Center">
                         <ComboBoxItem Content="1 класс" Tag="1"/>
                         <ComboBoxItem Content="2 класс" Tag="2"/>
                         <ComboBoxItem Content="3 класс" Tag="3"/>
                         <ComboBoxItem Content="4 класс" Tag="4"/>
                     </ComboBox>
 
-                    <TextBlock Text="Предмет" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextColor}"/>
-                    <ComboBox x:Name="SubjectComboBox" Grid.Row="1" Grid.Column="1" Height="32" VerticalContentAlignment="Center"/>
+                    <TextBlock Text="Предмет" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" FontSize="{DynamicResource BaseFontSize}" Foreground="{DynamicResource TextColor}" Margin="0,0,12,0"/>
+                    <ComboBox x:Name="SubjectComboBox" Grid.Row="1" Grid.Column="1" MinHeight="32" Margin="0,3" VerticalContentAlignment="Center"/>
 
                     <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Тема" FontSize="13" Foreground="{DynamicResource TextColor}" VerticalAlignment="Center"/>
+                        <TextBlock Text="Тема" FontSize="{DynamicResource BaseFontSize}" Foreground="{DynamicResource TextColor}" VerticalAlignment="Center"/>
                         <Border Style="{StaticResource HelpBadgeStyle}">
                             <Border.ToolTip>
                                 <ToolTip MaxWidth="320">
@@ -73,7 +73,7 @@
                             <TextBlock Text="?" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </StackPanel>
-                    <ComboBox x:Name="TopicComboBox" Grid.Row="2" Grid.Column="1" Height="32"
+                    <ComboBox x:Name="TopicComboBox" Grid.Row="2" Grid.Column="1" MinHeight="32" Margin="0,3"
                         VerticalContentAlignment="Center"/>
 
                     <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,8,0,0">
@@ -88,14 +88,14 @@
                                 Click="DeleteTopicButton_Click"/>
                         </StackPanel>
                         <StackPanel x:Name="NewTopicPanel" Orientation="Horizontal" Visibility="Collapsed">
-                            <TextBox x:Name="NewTopicTextBox" Width="280" Height="32"
-                                     MaxLength="80"
+                            <TextBox x:Name="NewTopicTextBox" Width="280" MinHeight="32"
+                                MaxLength="80"
                                 Margin="0,0,10,0" Style="{StaticResource PlaceholderTextBoxStyle}"
                                 Tag="Название новой темы..."/>
-                            <Button Content="ОК" Height="32" Padding="16,0"
+                            <Button Content="ОК" MinHeight="32" Padding="16,4"
                                 Style="{StaticResource PrimaryButtonStyle}"
                                 Click="SaveNewTopicButton_Click"/>
-                            <Button Content="Отмена" Height="32" Padding="12,0" Margin="8,0,0,0"
+                            <Button Content="Отмена" MinHeight="32" Padding="12,4" Margin="8,0,0,0"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Click="CancelNewTopicButton_Click"/>
                         </StackPanel>
@@ -115,7 +115,7 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
-                    <TextBlock x:Name="TermsHeaderTextBlock" Text="Термины и определения" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextColor}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TermsHeaderTextBlock" Text="Термины и определения" FontWeight="SemiBold" FontSize="{DynamicResource SubheaderFontSize}" Foreground="{DynamicResource TextColor}" VerticalAlignment="Center"/>
                     <Border Style="{StaticResource HelpBadgeStyle}">
                         <Border.ToolTip>
                             <ToolTip MaxWidth="360">
@@ -163,8 +163,8 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="180"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="105"/>
-                        <ColumnDefinition Width="95"/>
+                        <ColumnDefinition Width="Auto" MinWidth="105"/>
+                        <ColumnDefinition Width="Auto" MinWidth="95"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
@@ -173,11 +173,11 @@
                     <TextBox x:Name="NewTermDefTextBox" Grid.Column="1" Margin="0,0,10,0"
                         Tag="Определение..." Style="{StaticResource PlaceholderTextBoxStyle}"/>
                     <Button x:Name="SaveTermButton" Grid.Column="2" Content="Добавить"
-                        Height="34" Margin="0,0,8,0"
+                        MinHeight="34" Padding="12,4" Margin="0,0,8,0"
                         Style="{StaticResource SecondaryButtonStyle}"
                         Click="AddTermButton_Click"/>
                     <Button x:Name="DeleteTermButton" Grid.Column="3" Content="Удалить"
-                        Height="34" IsEnabled="False"
+                        MinHeight="34" Padding="12,4" IsEnabled="False"
                         Style="{StaticResource DangerButtonStyle}"
                         Click="DeleteTermButton_Click"/>
 
@@ -194,9 +194,10 @@
                     </Border>
                 </Grid>
 
-                <Button x:Name="SaveTopicButton" Grid.Row="3" Content="Сохранить изменения в файл" Height="42" Foreground="White"
-                            Background="{DynamicResource PrimaryColor}" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"
-                            Click="SaveTopicToFileButton_Click">
+                <Button x:Name="SaveTopicButton" Grid.Row="3" Content="Сохранить изменения в файл"
+                    MinHeight="42" Padding="12,8" Foreground="White"
+                    Background="{DynamicResource PrimaryColor}" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"
+                    Click="SaveTopicToFileButton_Click">
                     <Button.Style>
                         <Style TargetType="Button">
                             <Style.Triggers>

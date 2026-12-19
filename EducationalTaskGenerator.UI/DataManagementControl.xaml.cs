@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace EducationalTaskGenerator.UI
 {
@@ -13,12 +15,10 @@ namespace EducationalTaskGenerator.UI
     /// </summary>
     public partial class DataManagementControl : UserControl
     {
-        private const int MaxWordLength = 50;
-        private const int MaxDefinitionLength = 300;
-        private const int MaxTopicNameLength = 80;
-
+        private readonly TopicInputValidator _validator = new TopicInputValidator();
         private IDataRepository _dataRepository;
         private ComboBoxLoader _comboBoxLoader;
+
         private bool _hasUnsavedChanges;
         private bool _isRevertingSelection;
 
@@ -102,7 +102,8 @@ namespace EducationalTaskGenerator.UI
 
             // подгружаем актуальную версию темы с диска, чтобы откатить несохранённые правки базовой темы,
             // если пользователь ранее менял её в таблице и не сделал сохранения изменений в файл
-            Topic freshTopic = _dataRepository?.GetTopic(selectedTopic.Grade, selectedTopic.Subject, selectedTopic.Name) ?? selectedTopic;
+            string subjectFolder = (SubjectComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? selectedTopic.Subject;
+            Topic freshTopic = _dataRepository?.GetTopic(selectedTopic.Grade, subjectFolder, selectedTopic.Name) ?? selectedTopic;
             topicItem.Tag = freshTopic;
 
             if (freshTopic.Terms != null)
@@ -182,6 +183,9 @@ namespace EducationalTaskGenerator.UI
             if (!TryReadNewTopicInput(out int grade, out string subjectFolder, out string newTopicName))
                 return;
 
+            if (!ConfirmDiscardUnsavedChanges())
+                return;
+
             try
             {
                 Topic newTopic = new Topic
@@ -193,11 +197,12 @@ namespace EducationalTaskGenerator.UI
                     Terms = new List<Term>()
                 };
 
-                SetNewTopicPanelVisible(false);
+                _dataRepository.SaveTopic(newTopic);
+                ResetPendingUiState();
+
                 TopicComboBox.Items.Add(new ComboBoxItem { Content = newTopicName, Tag = newTopic });
                 TopicComboBox.SelectedIndex = TopicComboBox.Items.Count - 1;
 
-                SaveCurrentTopic(false);
                 MessageBox.Show($"Тема «{newTopicName}» создана и сохранена. Добавьте в неё термины.",
                     "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
             }
@@ -208,25 +213,23 @@ namespace EducationalTaskGenerator.UI
             }
         }
 
+        private bool ConfirmDiscardUnsavedChanges()
+        {
+            if (!_hasUnsavedChanges)
+                return true;
+
+            var answer = MessageBox.Show(
+                "В текущей теме есть несохранённые изменения.\n\nСоздать новую тему и отменить несохранённые правки в текущей?",
+                "Несохранённые данные", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+
+            return answer == MessageBoxResult.Yes;
+        }
+
         private bool TryReadNewTopicInput(out int grade, out string subjectFolder, out string newTopicName)
         {
             grade = 0;
             subjectFolder = "";
             newTopicName = NewTopicTextBox.Text.Trim();
-
-            if (string.IsNullOrEmpty(newTopicName))
-            {
-                MessageBox.Show("Введите название темы!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return false;
-            }
-
-            if (newTopicName.Length > MaxTopicNameLength)
-            {
-                MessageBox.Show(
-                    $"Название темы слишком длинное!\n\nМаксимальная длина — {MaxTopicNameLength} символов (сейчас: {newTopicName.Length})",
-                    "Ограничение длины", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return false;
-            }
 
             if (GradeComboBox.SelectedItem is not ComboBoxItem gradeItem ||
                 !int.TryParse(gradeItem.Tag?.ToString(), out grade) ||
@@ -237,29 +240,30 @@ namespace EducationalTaskGenerator.UI
                 return false;
             }
 
-            subjectFolder = subjectItem.Tag.ToString()!;
-            return !IsDuplicateTopicName(newTopicName);
-        }
-
-        private bool IsDuplicateTopicName(string newTopicName)
-        {
-            foreach (ComboBoxItem item in TopicComboBox.Items)
+            string error = _validator.ValidateNewTopicName(newTopicName, GetExistingTopicNames(), out string errorTitle);
+            if (error != null)
             {
-                string existingName = item.Tag is Topic existingTopic
-                    ? existingTopic.Name
-                    : item.Content?.ToString() ?? "";
-
-                if (string.Equals(existingName.Trim(), newTopicName, StringComparison.OrdinalIgnoreCase))
-                {
-                    MessageBox.Show($"Тема «{newTopicName}» уже существует в этом предмете!",
-                        "Дубликат темы", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    NewTopicTextBox.Focus();
-                    NewTopicTextBox.SelectAll();
-                    return true;
-                }
+                MessageBox.Show(error, errorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                NewTopicTextBox.Focus();
+                NewTopicTextBox.SelectAll();
+                return false;
             }
 
-            return false;
+            subjectFolder = subjectItem.Tag.ToString()!;
+            return true;
+        }
+
+        private List<string> GetExistingTopicNames()
+        {
+            var names = new List<string>();
+            foreach (ComboBoxItem item in TopicComboBox.Items)
+            {
+                string name = item.Tag is Topic existingTopic
+                    ? existingTopic.Name
+                    : item.Content?.ToString() ?? "";
+                names.Add(name);
+            }
+            return names;
         }
 
         private void TermsListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -280,12 +284,35 @@ namespace EducationalTaskGenerator.UI
         // снять выделение с термина при клике по пустому месту таблицы или при повторном клике по уже выбранному термину
         private void TermsListView_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            if (IsInsideScrollBarOrHeader(e.OriginalSource as DependencyObject))
+                return;
+
             var item = ItemsControl.ContainerFromElement(TermsListView, e.OriginalSource as DependencyObject) as ListViewItem;
-            if (item == null || item.IsSelected)
+            if (item == null)
+            {
+                ResetTermEditor();
+            }
+            else if (item.IsSelected)
             {
                 ResetTermEditor();
                 e.Handled = true;
             }
+        }
+
+        private bool IsInsideScrollBarOrHeader(DependencyObject source)
+        {
+            DependencyObject current = source;
+            while (current != null && current != TermsListView)
+            {
+                if (current is ScrollBar || current is GridViewColumnHeader)
+                    return true;
+
+                if (current is not Visual)
+                    return false;
+
+                current = VisualTreeHelper.GetParent(current);
+            }
+            return false;
         }
 
         // снятие выделения по нажатию escape
@@ -329,39 +356,19 @@ namespace EducationalTaskGenerator.UI
             word = NewTermWordTextBox.Text.Trim();
             definition = NewTermDefTextBox.Text.Trim();
 
-            if (string.IsNullOrEmpty(word) || string.IsNullOrEmpty(definition))
-            {
-                MessageBox.Show("Заполните оба поля!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return false;
-            }
-
-            if (word.Length > MaxWordLength || definition.Length > MaxDefinitionLength)
-            {
-                MessageBox.Show(
-                    $"Слишком длинный текст!\n\nТермин не должен превышать {MaxWordLength} символов (сейчас: {word.Length}), " +
-                    $"а определение — {MaxDefinitionLength} символов (сейчас: {definition.Length})",
-                    "Ограничение длины", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return false;
-            }
-
-            return !IsDuplicateTermWord(word);
-        }
-
-        private bool IsDuplicateTermWord(string word)
-        {
+            var existingTerms = new List<Term>();
             foreach (Term item in TermsListView.Items)
-            {
-                if (item == TermsListView.SelectedItem)
-                    continue;
+                existingTerms.Add(item);
 
-                if (string.Equals(item.Word, word, StringComparison.OrdinalIgnoreCase))
-                {
-                    MessageBox.Show("Такое слово уже есть в этой теме!", "Дубликат", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return true;
-                }
+            Term editedTerm = TermsListView.SelectedItem as Term;
+            string error = _validator.ValidateTerm(word, definition, existingTerms, editedTerm, out string errorTitle);
+            if (error != null)
+            {
+                MessageBox.Show(error, errorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
             }
 
-            return false;
+            return true;
         }
 
         private void DeleteTermButton_Click(object sender, RoutedEventArgs e)
@@ -487,12 +494,11 @@ namespace EducationalTaskGenerator.UI
 
         private void RemoveTopicFromUi(ComboBoxItem topicItem, string topicName)
         {
-            _hasUnsavedChanges = false;
             int removedIndex = TopicComboBox.SelectedIndex;
 
+            ResetPendingUiState();
             TopicComboBox.Items.Remove(topicItem);
             TermsListView.Items.Clear();
-            ResetTermEditor();
 
             if (TopicComboBox.Items.Count > 0)
                 TopicComboBox.SelectedIndex = Math.Min(removedIndex, TopicComboBox.Items.Count - 1);

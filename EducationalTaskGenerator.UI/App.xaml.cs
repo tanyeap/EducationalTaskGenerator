@@ -19,7 +19,7 @@ namespace EducationalTaskGenerator.UI
             // сделаем так, чтобы он подтягивал их через свой конструктор
             IDataRepository dataRepository = new DataRepository();
             IPdfExporter pdfExporter = new PdfExporter();
-            TaskGenerationService generationService = new TaskGenerationService(dataRepository);
+            ITaskGenerationService generationService = new TaskGenerationService(dataRepository);
 
             // внедряем готовые сервисы в главное окно через конструктор
             MainWindow mainWindow = new MainWindow(dataRepository, generationService, pdfExporter);
