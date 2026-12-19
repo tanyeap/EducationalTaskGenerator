@@ -17,11 +17,11 @@ namespace EducationalTaskGenerator.UI
             ["russian"] = "Русский язык"
         };
 
-        private readonly IDataRepository _repository;
+        private readonly ITopicReader _topicReader;
 
-        public ComboBoxLoader(IDataRepository repository)
+        public ComboBoxLoader(ITopicReader topicReader)
         {
-            _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+            _topicReader = topicReader ?? throw new ArgumentNullException(nameof(topicReader));
         }
 
         public void LoadSubjects(ComboBox gradeBox, ComboBox subjectBox)
@@ -32,7 +32,7 @@ namespace EducationalTaskGenerator.UI
                 !int.TryParse(gradeItem.Tag?.ToString(), out int grade))
                 return;
 
-            foreach (string folderName in _repository.GetSubjects(grade))
+            foreach (string folderName in _topicReader.GetSubjects(grade))
             {
                 string displayName = GetSubjectDisplayName(grade, folderName);
 
@@ -57,7 +57,7 @@ namespace EducationalTaskGenerator.UI
                 subjectItem.Tag == null)
                 return;
 
-            foreach (Topic topic in _repository.GetTopics(grade, subjectItem.Tag.ToString()!))
+            foreach (Topic topic in _topicReader.GetTopics(grade, subjectItem.Tag.ToString()!))
             {
                 topicBox.Items.Add(new ComboBoxItem
                 {
@@ -75,7 +75,7 @@ namespace EducationalTaskGenerator.UI
             if (SubjectDisplayNames.TryGetValue(folderName, out string mappedName))
                 return mappedName;
 
-            foreach (Topic t in _repository.GetTopics(grade, folderName))
+            foreach (Topic t in _topicReader.GetTopics(grade, folderName))
             {
                 if (!string.IsNullOrWhiteSpace(t.Subject))
                     return t.Subject;

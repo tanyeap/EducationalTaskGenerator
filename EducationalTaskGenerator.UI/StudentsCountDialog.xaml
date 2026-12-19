@@ -18,21 +18,21 @@
             Padding="24">
         <StackPanel>
             <TextBlock Text="На сколько учеников нужно сгенерировать задания?"
-                       FontSize="16"
+                       FontSize="{DynamicResource SubheaderFontSize}"
                        FontWeight="SemiBold"
                        TextWrapping="Wrap"
                        Foreground="{DynamicResource TextColor}"/>
 
             <TextBlock Text="Карточки выбранных вариантов будут равномерно распределены по списку."
-                       FontSize="13"
+                       FontSize="{DynamicResource BaseFontSize}"
                        TextWrapping="Wrap"
                        Foreground="{DynamicResource TextMutedColor}"
                        Margin="0,6,0,16"/>
 
             <TextBox x:Name="CountTextBox"
                 Text="25"
-                Height="36"
-                FontSize="14"
+                MinHeight="36"
+                FontSize="{DynamicResource BaseFontSize}"
                 Style="{StaticResource PlaceholderTextBoxStyle}"
                 Tag="Введите число от 1 до 100..."
                 KeyDown="CountTextBox_KeyDown"/>
@@ -41,20 +41,20 @@
                 Content="Добавить лист с ключами для учителя"
                 IsChecked="True"
                 Margin="0,14,0,0"
-                FontSize="13.5"
+                FontSize="{DynamicResource BaseFontSize}"
                 Foreground="{DynamicResource TextColor}"/>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
                 <Button Content="Отмена"
-                        Height="36"
-                        Padding="16,0"
+                        MinHeight="36"
+                        Padding="16,6"
                         Margin="0,0,10,0"
                         Style="{StaticResource SecondaryButtonStyle}"
                         Click="CancelButton_Click"/>
 
                 <Button Content="Продолжить"
-                        Height="36"
-                        Padding="18,0"
+                        MinHeight="36"
+                        Padding="18,6"
                         Style="{StaticResource PrimaryButtonStyle}"
                         Click="OkButton_Click"/>
             </StackPanel>

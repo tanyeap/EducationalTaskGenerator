@@ -1,12 +1,11 @@
 ﻿using EducationalTaskGenerator.Common.Interfaces;
 using EducationalTaskGenerator.Common.Models;
-using EducationalTaskGenerator.Didactic;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
+using System.Windows.Media;
 
 namespace EducationalTaskGenerator.UI
 {
@@ -15,17 +14,15 @@ namespace EducationalTaskGenerator.UI
     /// </summary>
     public partial class MainWindow : Window
     {
-        private readonly TaskGenerationService _generationService;
+        private readonly ITaskGenerationService _generationService;
         private readonly IPdfExporter _pdfExporter;
         private readonly ComboBoxLoader _comboBoxLoader;
         private readonly AppearanceManager _appearanceManager;
         private readonly ExportFileNameBuilder _fileNameBuilder;
 
-        public MainWindow(IDataRepository dataRepository, TaskGenerationService generationService, IPdfExporter pdfExporter)
+        public MainWindow(IDataRepository dataRepository, ITaskGenerationService generationService, IPdfExporter pdfExporter)
         {
             InitializeComponent();
-
-            StateChanged += MainWindow_StateChanged;
 
             _generationService = generationService;
             _pdfExporter = pdfExporter;
@@ -43,20 +40,6 @@ namespace EducationalTaskGenerator.UI
             GradeComboBox.SelectedIndex = 0;
         }
 
-        private void MainWindow_StateChanged(object sender, EventArgs e)
-        {
-            if (WindowState == WindowState.Maximized)
-            {
-                RootBorder.Padding = new Thickness(7);
-                RootBorder.CornerRadius = new CornerRadius(0);
-            }
-            else
-            {
-                RootBorder.Padding = new Thickness(0);
-                RootBorder.CornerRadius = new CornerRadius(12);
-            }
-        }
-
         private void GradeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (SubjectComboBox == null || TopicComboBox == null || _comboBoxLoader == null)
@@ -64,6 +47,7 @@ namespace EducationalTaskGenerator.UI
 
             TopicComboBox.Items.Clear();
             _comboBoxLoader.LoadSubjects(GradeComboBox, SubjectComboBox);
+            UpdateTopicStatusBadge();
         }
 
         private void SubjectComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -72,32 +56,8 @@ namespace EducationalTaskGenerator.UI
                 return;
 
             _comboBoxLoader.LoadTopics(GradeComboBox, SubjectComboBox, TopicComboBox);
-        }
 
-        private void DragWindow(object sender, MouseButtonEventArgs e)
-        {
-            if (e.ChangedButton == MouseButton.Left)
-            {
-                this.DragMove();
-            }
-        }
-
-        private void MinimizeWindow(object sender, RoutedEventArgs e)
-        {
-            this.WindowState = WindowState.Minimized;
-        }
-
-        private void MaximizeWindow(object sender, RoutedEventArgs e)
-        {
-            if (this.WindowState == WindowState.Maximized)
-                this.WindowState = WindowState.Normal;
-            else
-                this.WindowState = WindowState.Maximized;
-        }
-
-        private void CloseWindow(object sender, RoutedEventArgs e)
-        {
-            this.Close();
+            UpdateTopicStatusBadge();
         }
 
         protected override void OnClosing(CancelEventArgs e)
@@ -113,7 +73,9 @@ namespace EducationalTaskGenerator.UI
 
         private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
         {
-            ThemeToggleButton.Content = _appearanceManager.ToggleTheme();
+            string themeName = _appearanceManager.ToggleTheme();
+            ThemeLabelText.Text = themeName;
+            ThemeIconText.Text = themeName == "Тёмная" ? "\uE708" : "\uE706";
         }
 
         private void DecreaseFontButton_Click(object sender, RoutedEventArgs e)
@@ -167,7 +129,6 @@ namespace EducationalTaskGenerator.UI
                 SubjectComboBox.SelectedItem is not ComboBoxItem subjectItem ||
                 TopicComboBox.SelectedItem is not ComboBoxItem topicItem ||
                 topicItem.Tag is not Topic selectedTopic ||
-                TaskTypeComboBox.SelectedItem is not ComboBoxItem taskTypeItem ||
                 VariantsTextBox.SelectedItem is not ComboBoxItem variantsItem)
             {
                 return false;
@@ -178,7 +139,7 @@ namespace EducationalTaskGenerator.UI
                 Grade = int.Parse(gradeItem.Tag!.ToString()!),
                 Subject = subjectItem.Tag!.ToString()!,
                 Topic = selectedTopic.Name,
-                TaskType = taskTypeItem.Tag?.ToString() ?? "Matching",
+                TaskType = GetSelectedTaskType(),
                 VariantsCount = int.Parse(variantsItem.Content!.ToString()!)
             };
             return true;
@@ -262,6 +223,102 @@ namespace EducationalTaskGenerator.UI
             return true;
         }
 
+        private void TopicComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateTopicStatusBadge();
+        }
+
+        private void TaskTypeCard_Checked(object sender, RoutedEventArgs e)
+        {
+            UpdateTopicStatusBadge();
+        }
+
+        private void NavGenerator_Click(object sender, RoutedEventArgs e)
+        {
+            if (PreviewPanel.Visibility == Visibility.Visible)
+                ShowScreen(GeneratorPanel);
+        }
+
+        private string GetSelectedTaskType()
+        {
+            if (CrosswordCardRadio?.IsChecked == true)
+                return "Crossword";
+
+            if (OddOneOutCardRadio?.IsChecked == true)
+                return "OddOneOut";
+
+            return "Matching";
+        }
+
+        private void UpdateTopicStatusBadge()
+        {
+            if (TopicStatusText == null || TopicStatusDot == null || TopicComboBox == null)
+                return;
+
+            if (TopicComboBox.SelectedItem is not ComboBoxItem topicItem ||
+                topicItem.Tag is not Topic selectedTopic)
+            {
+                SetStatusBadge("Тема не выбрана – создайте или выберите тему во вкладке «Управление данными».", "#D9534F");
+                return;
+            }
+
+            CountTopicTerms(selectedTopic, out int validTerms, out int crosswordWords);
+            (string text, string color) = BuildStatusInfo(GetSelectedTaskType(), validTerms, crosswordWords);
+            SetStatusBadge(text, color);
+        }
+
+        private (string Text, string ColorHex) BuildStatusInfo(string taskType, int validTerms, int crosswordWords)
+        {
+            if (validTerms == 0)
+                return ("В теме нет заполненных терминов – добавьте их во вкладке «Управление данными».", "#D9534F");
+
+            if (taskType == "Crossword")
+            {
+                return crosswordWords < 3
+                    ? ($"Терминов в теме: {validTerms}, но для кроссворда нужно минимум 3 отдельных слова без пробелов (сейчас: {crosswordWords}).", "#D9822B")
+                    : ($"Терминов в теме: {validTerms} (подходят для кроссворда: {crosswordWords}) – готово к генерации.", "#2E9B5B");
+            }
+
+            if (taskType == "OddOneOut")
+            {
+                return validTerms < 5
+                    ? ($"Терминов в теме: {validTerms} – для «Найди лишнее» нужно минимум 5.", "#D9822B")
+                    : ($"Терминов в теме: {validTerms} – подходит для задания «Найди лишнее».", "#2E9B5B");
+            }
+
+            return validTerms < 2
+                ? ($"Терминов в теме: {validTerms} – для «Соответствия» нужно минимум 2.", "#D9822B")
+                : ($"Терминов в теме: {validTerms} – подходит для задания «Соответствие».", "#2E9B5B");
+        }
+
+        private void CountTopicTerms(Topic topic, out int validTerms, out int crosswordWords)
+        {
+            validTerms = 0;
+            crosswordWords = 0;
+
+            if (topic.Terms == null)
+                return;
+
+            foreach (Term term in topic.Terms)
+            {
+                if (term == null ||
+                    string.IsNullOrWhiteSpace(term.Word) ||
+                    string.IsNullOrWhiteSpace(term.Definition))
+                    continue;
+
+                validTerms++;
+                string trimmedWord = term.Word.Trim();
+                if (trimmedWord.Length >= 2 && !trimmedWord.Contains(' '))
+                    crosswordWords++;
+            }
+        }
+
+        private void SetStatusBadge(string text, string dotColorHex)
+        {
+            TopicStatusText.Text = text;
+            TopicStatusDot.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(dotColorHex));
+        }
+
         private void NavGenerator_Checked(object sender, RoutedEventArgs e)
         {
             if (!CanLeaveDataManagement())
@@ -271,6 +328,8 @@ namespace EducationalTaskGenerator.UI
 
             if (SubjectComboBox?.SelectedItem != null)
                 _comboBoxLoader.LoadTopics(GradeComboBox, SubjectComboBox, TopicComboBox);
+
+            UpdateTopicStatusBadge();
         }
 
         private void NavData_Checked(object sender, RoutedEventArgs e)
