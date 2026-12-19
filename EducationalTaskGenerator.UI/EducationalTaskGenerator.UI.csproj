@@ -3,6 +3,7 @@
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net8.0-windows</TargetFramework>
+		<AssemblyName>УчебныйКонструктор</AssemblyName>
 		<Nullable>disable</Nullable>
 		<UseWPF>true</UseWPF>
 		<ApplicationIcon>book_icon256.ico</ApplicationIcon>
