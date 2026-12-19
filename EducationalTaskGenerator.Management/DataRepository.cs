@@ -9,6 +9,13 @@ namespace EducationalTaskGenerator.Management
         //путь к папке с данными (data)
         private readonly string _basePath;
 
+        private static readonly string[] ReservedFileNames =
+        {
+            "CON", "PRN", "AUX", "NUL",
+            "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+            "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+        };
+
         // Конструктор для тестов
         public DataRepository(string basePath)
         {
@@ -29,52 +36,76 @@ namespace EducationalTaskGenerator.Management
                 : Path.Combine(baseDir, "data");
         }
 
-        //метод, вычисляет в какой файл сохранять тему
-        //сначала ищет уже существующий файл, а не создает новый
+        //вычисляет, в какой файл сохранять тему: сначала ищет существующий, иначе подбирает новое имя
         private string GetTopicFilePath(Topic topic)
         {
-            //строим путь к папке
             string folderPath = Path.Combine(_basePath, $"{topic.Grade}_class", topic.Subject);
 
-            //ищем существующий файл по содержимому, чтобы не создать дубликат
-            if (Directory.Exists(folderPath))
+            string? existingFile = FindExistingTopicFile(folderPath, topic.Name);
+            if (existingFile != null)
+                return existingFile;
+
+            return BuildUniqueFilePath(folderPath, topic.Name);
+        }
+
+        private string? FindExistingTopicFile(string folderPath, string topicName)
+        {
+            if (!Directory.Exists(folderPath))
+                return null;
+
+            foreach (string file in Directory.GetFiles(folderPath, "*.json"))
             {
-                foreach (string file in Directory.GetFiles(folderPath, "*.json"))
+                try
                 {
-                    try
-                    {
-                        string json = File.ReadAllText(file);
-                        Topic? parsed = JsonSerializer.Deserialize<Topic>(json, JsonSettings.DefaultOptions);
-                        
-                        //если имя темы совпало с тем, что мы сохраняем, то возвращаем путь в найденному файлу
-                        if (parsed != null && string.Equals(parsed.Name, topic.Name, StringComparison.OrdinalIgnoreCase))
-                        {
-                            return file;
-                        }
-                    }
-                    catch { }
+                    string json = File.ReadAllText(file);
+                    Topic? parsed = JsonSerializer.Deserialize<Topic>(json, JsonSettings.DefaultOptions);
+
+                    if (parsed != null && string.Equals(parsed.Name, topicName, StringComparison.OrdinalIgnoreCase))
+                        return file;
                 }
+                catch { }
             }
 
-            //если старый файл не найден, то создаем новый
-            string name = string.IsNullOrWhiteSpace(topic.Name) //если темы нет, создается случайное
-                ? "topic_" + Guid.NewGuid().ToString("N").Substring(0, 8)
-                : topic.Name;
+            return null;
+        }
+
+        private string BuildUniqueFilePath(string folderPath, string topicName)
+        {
+            string name = SanitizeFileName(topicName);
+
+            bool isReserved = Array.Exists(
+                ReservedFileNames,
+                r => string.Equals(r, name, StringComparison.OrdinalIgnoreCase));
+
+            if (string.IsNullOrWhiteSpace(name) || isReserved)
+                name = "topic_" + Guid.NewGuid().ToString("N").Substring(0, 8);
+
+            string candidatePath = Path.Combine(folderPath, name + ".json");
+            int suffix = 2;
+            while (File.Exists(candidatePath))
+            {
+                candidatePath = Path.Combine(folderPath, $"{name}_{suffix}.json");
+                suffix++;
+            }
+
+            return candidatePath;
+        }
+
+        private static string SanitizeFileName(string? rawName)
+        {
+            if (string.IsNullOrWhiteSpace(rawName))
+                return string.Empty;
 
             char[] badChars = Path.GetInvalidFileNameChars();
-            char[] nameChars = name.ToCharArray();
+            char[] nameChars = rawName.ToCharArray();
+
             for (int i = 0; i < nameChars.Length; i++)
             {
                 if (Array.IndexOf(badChars, nameChars[i]) >= 0)
                     nameChars[i] = '_';
             }
 
-            name = new string(nameChars).Trim().TrimEnd('.');
-
-            if (string.IsNullOrWhiteSpace(name))
-                name = "topic_" + Guid.NewGuid().ToString("N").Substring(0, 8);
-            //добавляем в JSON
-            return Path.Combine(folderPath, name + ".json");
+            return new string(nameChars).Trim().TrimEnd('.');
         }
 
         //метод для удаления темы
@@ -179,7 +210,7 @@ namespace EducationalTaskGenerator.Management
             //если папки нет, создаем ее
             if (!string.IsNullOrEmpty(folderPath) && !Directory.Exists(folderPath))
                 Directory.CreateDirectory(folderPath);
-             
+
             //преобразуем объекты темы в JSON и записываем в файл
             string json = JsonSerializer.Serialize(topic, JsonSettings.DefaultOptions);
             File.WriteAllText(fullPath, json);

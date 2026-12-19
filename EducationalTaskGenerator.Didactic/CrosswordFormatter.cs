@@ -13,8 +13,8 @@ namespace EducationalTaskGenerator.Didactic
 
             int minR = placed[0].Row;
             int minC = placed[0].Col;
-            int maxR = 0;
-            int maxC = 0;
+            int maxR = placed[0].Row;
+            int maxC = placed[0].Col;
 
             foreach (var p in placed)
             {
@@ -79,49 +79,43 @@ namespace EducationalTaskGenerator.Didactic
         public string RenderQuestion(List<PlacedWord> placed)
         {
             if (placed.Count == 0) return string.Empty;
-            var (minR, minC, rows, cols) = GetBounds(placed);
 
-            //заполняем поле пробелами
-            var grid = new char[rows, cols];
-            for (int r = 0; r < rows; r++)
-                for (int c = 0; c < cols; c++)
-                    grid[r, c] = ' ';
-
-            //отмечаем клетки слов подчеркиваниями
-            foreach (var p in placed)
-            {
-                for (int i = 0; i < p.GridWord.Length; i++)
-                {
-                    int r, c;
-                    if (p.Horizontal)
-                    {
-                        r = p.Row;
-                        c = p.Col + i;
-                    }
-                    else
-                    {
-                        r = p.Row + i;
-                        c = p.Col;
-                    }
-
-                    grid[r - minR, c - minC] = '_';
-                }
-            }
-
-            //выводим сетку
+            char[,] grid = BuildAsciiGrid(placed);
             var sb = new StringBuilder();
-            for (int r = 0; r < rows; r++)
+
+            for (int r = 0; r < grid.GetLength(0); r++)
             {
-                for (int c = 0; c < cols; c++)
+                for (int c = 0; c < grid.GetLength(1); c++)
                     sb.Append(grid[r, c]).Append(' ');
                 sb.AppendLine();
             }
 
-            //вопросы: сначала по горизонтали, потом по вертикали
             sb.AppendLine();
             AppendClues(sb, placed, horizontal: true);
             AppendClues(sb, placed, horizontal: false);
             return sb.ToString();
+        }
+
+        private char[,] BuildAsciiGrid(List<PlacedWord> placed)
+        {
+            var (minR, minC, rows, cols) = GetBounds(placed);
+            var grid = new char[rows, cols];
+
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < cols; c++)
+                    grid[r, c] = ' ';
+
+            foreach (var p in placed)
+            {
+                for (int i = 0; i < p.GridWord.Length; i++)
+                {
+                    int r = p.Horizontal ? p.Row : p.Row + i;
+                    int c = p.Horizontal ? p.Col + i : p.Col;
+                    grid[r - minR, c - minC] = '_';
+                }
+            }
+
+            return grid;
         }
 
         //ответы: номер, направление, слово, определение
