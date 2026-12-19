@@ -162,4 +162,51 @@ public class TaskGenerationServiceTests
         };
         Assert.ThrowsExactly<System.NotSupportedException>(() => service.GenerateTasks(config));
     }
+
+    // Кроссворд со словом без пересечений ("швы") должен размещать всю связную тройку во всех вариантах
+    [TestMethod]
+    public void GenerateTasks_CrosswordWithIsolatedWord_PlacesConnectedTripleInAllVariants()
+    {
+        var topic = new Topic
+        {
+            Grade = 3,
+            Subject = "Русский язык",
+            Name = "Проверка кроссворда",
+            Terms = new List<Term>
+            {
+                new Term { Word = "мак", Definition = "Полевой цветок" },
+                new Term { Word = "кот", Definition = "Домашнее животное" },
+                new Term { Word = "тур", Definition = "Поездка или этап" },
+                new Term { Word = "швы", Definition = "Места соединения ткани" }
+            }
+        };
+        _realRepository.SaveTopic(topic);
+
+        var config = new TaskConfiguration
+        {
+            Grade = 3,
+            Subject = "Русский язык",
+            Topic = "Проверка кроссворда",
+            TaskType = "Crossword",
+            VariantsCount = 3
+        };
+
+        for (int seed = 0; seed < 10; seed++)
+        {
+            var service = new TaskGenerationService(_realRepository, new Random(seed));
+            var tasks = service.GenerateTasks(config);
+
+            Assert.AreEqual(3, tasks.Count);
+            foreach (var task in tasks)
+            {
+                var crossword = task as CrosswordTask;
+                Assert.IsNotNull(crossword);
+                Assert.AreEqual(3, crossword.HorizontalClues.Count + crossword.VerticalClues.Count);
+                Assert.IsTrue(crossword.Answers.Contains("мак"));
+                Assert.IsTrue(crossword.Answers.Contains("кот"));
+                Assert.IsTrue(crossword.Answers.Contains("тур"));
+                Assert.IsFalse(crossword.Answers.Contains("швы"));
+            }
+        }
+    }
 }

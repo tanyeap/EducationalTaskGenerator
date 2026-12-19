@@ -47,7 +47,7 @@ namespace EducationalTaskGenerator.Didactic
                 throw new InvalidOperationException("В теме нет понятия, не входящего в категорию — нельзя построить «Найди лишнее»");
 
             if (sameCategory.Count < SameCategorySize)
-                throw new InvalidOperationException($"Нужно минимум {SameCategorySize} понятия из темы «{topic.Name}». Найдено {sameCategory.Count}");
+                throw new InvalidOperationException($"Нужно минимум {SameCategorySize} понятий из темы «{topic.Name}». Найдено {sameCategory.Count}");
             
             //выбираем случайное лишнее понятие
             var distractor = distractors[_random.Next(distractors.Count)];

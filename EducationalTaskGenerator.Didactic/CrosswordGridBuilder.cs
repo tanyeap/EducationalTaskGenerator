@@ -4,7 +4,6 @@ namespace EducationalTaskGenerator.Didactic
 {
     internal sealed class CrosswordGridBuilder
     {
-        private const int AnchorPool = 3; //из 3 самых длинных слов выбираем 1
         private readonly Random _random;
 
         public CrosswordGridBuilder(Random? random = null)
@@ -15,15 +14,27 @@ namespace EducationalTaskGenerator.Didactic
         // Строит список размещённых слов с координатами и номерами
         public List<PlacedWord> Build(List<Term> terms)
         {
-            // Выбираем одно из самых длинных слов в качестве стартового якоря
-            var byLength = terms.OrderByDescending(t => t.Word.Length).ToList();
-            var poolSize = Math.Min(AnchorPool, byLength.Count);
-            var anchor = byLength[_random.Next(poolSize)];
+            var bestPlaced = new List<PlacedWord>();
 
-            var placed = new List<PlacedWord>(); //уже поставленные слова
-            var cells = new Dictionary<(int, int), char>(); //занятые клетки(координаты - буква)
+            foreach (var anchor in terms)
+            {
+                var placed = BuildFromAnchor(anchor, terms);
+                if (placed.Count > bestPlaced.Count)
+                    bestPlaced = placed;
 
-            //ставим первое слово горизонт в (0,0)
+                if (bestPlaced.Count == terms.Count)
+                    break;
+            }
+
+            NumberWords(bestPlaced);
+            return bestPlaced;
+        }
+
+        private List<PlacedWord> BuildFromAnchor(Term anchor, List<Term> terms)
+        {
+            var placed = new List<PlacedWord>();
+            var cells = new Dictionary<(int, int), char>();
+
             var first = new PlacedWord
             {
                 Word = anchor.Word,
@@ -36,25 +47,35 @@ namespace EducationalTaskGenerator.Didactic
             Place(first, cells);
             placed.Add(first);
 
-            //остальные по длине с небольшим разбросом
-            var rest = terms
+            var remaining = terms
                 .Where(t => !ReferenceEquals(t, anchor))
-                .OrderByDescending(t => t.Word.Length + _random.Next(-2, 3)) //добавила случ разброс к длине слова при сортировке
+                .OrderByDescending(t => t.Word.Length + _random.Next(-2, 3))
                 .ToList();
 
-            foreach (var t in rest)
-            {
-                var candidate = TryFindPlacement(t.Word.ToUpperInvariant(), placed, cells); //пытаемся встроить слово, ищем пересечение
-                if (candidate is null) continue;
-
-                //заполняем исходные данные
-                candidate.Word = t.Word;
-                candidate.Definition = t.Definition;
-                Place(candidate, cells);
-                placed.Add(candidate);
-            }
-            NumberWords(placed);
+            PlaceRemainingWords(remaining, placed, cells);
             return placed;
+        }
+
+        private void PlaceRemainingWords(List<Term> remaining, List<PlacedWord> placed, Dictionary<(int, int), char> cells)
+        {
+            bool addedAny = true;
+            while (addedAny && remaining.Count > 0)
+            {
+                addedAny = false;
+                for (int i = remaining.Count - 1; i >= 0; i--)
+                {
+                    var term = remaining[i];
+                    var candidate = TryFindPlacement(term.Word.ToUpperInvariant(), placed, cells);
+                    if (candidate is null) continue;
+
+                    candidate.Word = term.Word;
+                    candidate.Definition = term.Definition;
+                    Place(candidate, cells);
+                    placed.Add(candidate);
+                    remaining.RemoveAt(i);
+                    addedAny = true;
+                }
+            }
         }
 
         //записываем буквы слова в cells по координатам
@@ -100,6 +121,8 @@ namespace EducationalTaskGenerator.Didactic
                     //и все буквы нового слова, ищем совпадение
                     for (int j = 0; j < upperWord.Length; j++)
                     {
+                        if (!char.IsLetter(upperWord[j])) continue;
+
                         if (upperWord[j] != anchor.GridWord[i]) continue;
                         var candidate = new PlacedWord 
                         {
@@ -136,54 +159,36 @@ namespace EducationalTaskGenerator.Didactic
         {
             for (int i = 0; i < w.GridWord.Length; i++)
             {
-                int r, c;
-                if (w.Horizontal)
-                {
-                    r = w.Row;
-                    c = w.Col + i;
-                }
-                else
-                {
-                    r = w.Row + i;
-                    c = w.Col;
-                }
+                int r = w.Horizontal ? w.Row : w.Row + i;
+                int c = w.Horizontal ? w.Col + i : w.Col;
+
                 if (cells.TryGetValue((r, c), out var existing))
                 {
-                    if (existing != w.GridWord[i]) return false; //клетка занята - это пересечение, буквы должны совпасть
+                    if (existing != w.GridWord[i]) return false;
                     continue;
                 }
-                //клетка пуста - перпенд соседи должны быть свободны
-                int r1, c1, r2, c2;
-                if (w.Horizontal)
-                {
-                    r1 = r - 1; c1 = c; //сверху
-                    r2 = r + 1; c2 = c; //снизу
-                }
-                else
-                {
-                    r1 = r; c1 = c - 1; //слева
-                    r2 = r; c2 = c + 1; //справа
-                }
-                if (cells.ContainsKey((r1, c1)) || cells.ContainsKey((r2, c2)))
+
+                if (!HasFreeSideNeighbors(r, c, w.Horizontal, cells))
                     return false;
             }
 
-            //слово не должно упираться в другие слова
-            int beforeRow, beforeCol, afterRow, afterCol;
-            if (w.Horizontal)
-            {
-                beforeRow = w.Row; beforeCol = w.Col - 1;
-                afterRow = w.Row; afterCol = w.Col + w.GridWord.Length;
-            }
-            else
-            {
-                beforeRow = w.Row - 1; beforeCol = w.Col;
-                afterRow = w.Row + w.GridWord.Length; afterCol = w.Col;
-            }
+            return !HasBlockedEnds(w, cells);
+        }
 
-            if (cells.ContainsKey((beforeRow, beforeCol))) return false;
-            if (cells.ContainsKey((afterRow, afterCol))) return false;
-            return true;
+        private bool HasFreeSideNeighbors(int r, int c, bool horizontal, Dictionary<(int, int), char> cells)
+        {
+            if (horizontal)
+                return !cells.ContainsKey((r - 1, c)) && !cells.ContainsKey((r + 1, c));
+
+            return !cells.ContainsKey((r, c - 1)) && !cells.ContainsKey((r, c + 1));
+        }
+
+        private bool HasBlockedEnds(PlacedWord w, Dictionary<(int, int), char> cells)
+        {
+            if (w.Horizontal)
+                return cells.ContainsKey((w.Row, w.Col - 1)) || cells.ContainsKey((w.Row, w.Col + w.GridWord.Length));
+
+            return cells.ContainsKey((w.Row - 1, w.Col)) || cells.ContainsKey((w.Row + w.GridWord.Length, w.Col));
         }
 
         //проверка, что слово не перекрывает другое слово той же ориентации

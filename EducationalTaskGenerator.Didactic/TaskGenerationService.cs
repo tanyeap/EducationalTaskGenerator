@@ -3,50 +3,69 @@ using EducationalTaskGenerator.Common.Models;
 
 namespace EducationalTaskGenerator.Didactic
 {
-    public class TaskGenerationService
+    public class TaskGenerationService : ITaskGenerationService
     {
-        private readonly IDataRepository _repository;
+        private readonly ITopicReader _topicReader;
         private readonly Random _random;
 
-        public TaskGenerationService(IDataRepository repository, Random? random = null)
+        public TaskGenerationService(ITopicReader topicReader, Random? random = null)
         {
-            _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+            _topicReader = topicReader ?? throw new ArgumentNullException(nameof(topicReader));
             _random = random ?? new Random();
         }
 
         //метод принимает настройки, достает данные и создает N вариантов задания
         public List<GeneratedTask> GenerateTasks(TaskConfiguration config)
         {
-            //загружаем тему
             Topic mainTopic = LoadValidatedTopic(config);
 
-            List<string> categoryWords = new List<string>();        //слова из основной темы
-            List<Topic> allTopics = new List<Topic>();              //все темы класса и предмета
+            if (string.Equals(config.TaskType, "Matching", StringComparison.OrdinalIgnoreCase))
+                return new MatchingGenerator(_random).GenerateVariants(mainTopic, config.VariantsCount);
+
+            List<string> categoryWords = new List<string>();
+            List<Topic> allTopics = new List<Topic>();
 
             if (string.Equals(config.TaskType, "OddOneOut", StringComparison.OrdinalIgnoreCase))
             {
-                categoryWords = mainTopic.Terms.Select(t => t.Word).ToList();
-                allTopics = _repository.GetTopics(config.Grade, config.Subject);
+                categoryWords = GetCategoryWords(mainTopic);
+                allTopics = _topicReader.GetTopics(config.Grade, config.Subject);
             }
-            //список со всеми вариантами задания
+
             var result = new List<GeneratedTask>();
-            //создаем нужное количество вариантов
             for (int i = 0; i < config.VariantsCount; i++)
             {
                 Topic preparedTopic = string.Equals(config.TaskType, "OddOneOut", StringComparison.OrdinalIgnoreCase)
                     ? PrepareOddOneOutTopic(mainTopic, allTopics)
                     : mainTopic;
 
-                //выбираем генератор по нужный тип задания
                 ITaskGenerator generator = CreateGenerator(config.TaskType, categoryWords);
-                //создаем один вариант
                 GeneratedTask task = generator.Generate(preparedTopic);
-                task.VariantNumber = i + 1;     //подставляем номер варианта
+                task.VariantNumber = i + 1;
                 result.Add(task);
             }
 
             return result;
         }
+
+        private List<string> GetCategoryWords(Topic mainTopic)
+        {
+            var words = new List<string>();
+            if (mainTopic.Terms != null)
+            {
+                foreach (var term in mainTopic.Terms)
+                {
+                    if (!string.IsNullOrWhiteSpace(term.Word))
+                        words.Add(term.Word);
+                }
+            }
+
+            if (words.Count < 5)
+                throw new InvalidOperationException(
+                    $"Для задания «Найди лишнее» нужно минимум 5 понятий в теме «{mainTopic.Name}». Найдено: {words.Count}.");
+
+            return words;
+        }
+
         //проверяем настройки и находим нужную тему в репозитории
         private Topic LoadValidatedTopic(TaskConfiguration config)
         {
@@ -57,12 +76,12 @@ namespace EducationalTaskGenerator.Didactic
                 throw new ArgumentException("Количество вариантов должно быть не меньше 1", nameof(config));
 
             //получаем список тем для класса и предмета
-            var topics = _repository.GetTopics(config.Grade, config.Subject);
+            var topics = _topicReader.GetTopics(config.Grade, config.Subject);
             if (topics == null || topics.Count == 0)
                 throw new InvalidOperationException($"Для класса {config.Grade} и предмета «{config.Subject}» не найдено ни одной темы");
 
             //ищем определенную тему по названию
-            Topic? mainTopic = _repository.GetTopic(config.Grade, config.Subject, config.Topic);
+            Topic? mainTopic = _topicReader.GetTopic(config.Grade, config.Subject, config.Topic);
             if (mainTopic == null)
                 throw new InvalidOperationException($"Тема «{config.Topic}» не найдена");
 
@@ -83,47 +102,49 @@ namespace EducationalTaskGenerator.Didactic
             throw new NotSupportedException($"Тип задания «{type}» не поддерживается.");
         }
 
-        //cоздаем тему для «найди лишнее»
+        //создаем тему для «найди лишнее»
         private Topic PrepareOddOneOutTopic(Topic mainTopic, List<Topic> allTopics)
         {
-            //запоминаем слова основной темы, чтобы не взять из другой такое же слово
-            var mainWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var t in mainTopic.Terms)
-                mainWords.Add(t.Word);
-
-            //собираем все подходящие «чужие» понятия из других тем
-            var others = new List<Term>();
-            foreach (var topic in allTopics)
-            {
-                //пропускаем ту же самую тему
-                if (string.Equals(topic.Name, mainTopic.Name, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                foreach (var term in topic.Terms)
-                {
-                    //нам нужны только понятия, у которых есть слово и определение
-                    if (string.IsNullOrWhiteSpace(term.Word)) continue;
-                    if (string.IsNullOrWhiteSpace(term.Definition)) continue;
-                    if (mainWords.Contains(term.Word)) continue; //и которые не дублируют слова из основной темы
-                    others.Add(term);
-                }
-            }
+            List<Term> others = CollectDistractors(mainTopic, allTopics);
             if (others.Count == 0)
-                throw new InvalidOperationException("Для задания «Найди лишнее» нужна хотя бы ещё одна тема с понятиями, " + "не совпадающими с выбранной.");
+                throw new InvalidOperationException("Для задания «Найди лишнее» нужна хотя бы ещё одна тема с понятиями, не совпадающими с выбранной.");
 
-            //выбираем 1 случайное чужое понятие
-            var distractor = others[_random.Next(others.Count)];
-            var composite = new Topic //cобираем новую тему
+            Term distractor = others[_random.Next(others.Count)];
+            var composite = new Topic
             {
                 Grade = mainTopic.Grade,
                 Subject = mainTopic.Subject,
                 Name = mainTopic.Name,
-                Terms = new List<Term>()
+                Terms = new List<Term>(mainTopic.Terms)
             };
-            //копируем свои понятия
-            foreach (var t in mainTopic.Terms)
-                composite.Terms.Add(t);
-            composite.Terms.Add(distractor); //добавляем одно лишнее
+            composite.Terms.Add(distractor);
             return composite;
+        }
+
+        private List<Term> CollectDistractors(Topic mainTopic, List<Topic> allTopics)
+        {
+            var mainWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var t in mainTopic.Terms)
+                mainWords.Add(t.Word);
+
+            var others = new List<Term>();
+            foreach (var topic in allTopics)
+            {
+                if (string.Equals(topic.Name, mainTopic.Name, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (topic.Terms == null)
+                    continue;
+
+                foreach (var term in topic.Terms)
+                {
+                    if (string.IsNullOrWhiteSpace(term.Word) || string.IsNullOrWhiteSpace(term.Definition))
+                        continue;
+                    if (!mainWords.Contains(term.Word))
+                        others.Add(term);
+                }
+            }
+
+            return others;
         }
     }
 }
