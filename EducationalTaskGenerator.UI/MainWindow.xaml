@@ -38,7 +38,7 @@
                                  Checked="NavGenerator_Checked"
                                  Click="NavGenerator_Click">
                         <StackPanel HorizontalAlignment="Center">
-                            <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                            <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" Margin="0,0,0,5"/>
                             <TextBlock Text="Генератор заданий" TextAlignment="Center" TextWrapping="Wrap" FontSize="12"/>
                         </StackPanel>
                     </RadioButton>
