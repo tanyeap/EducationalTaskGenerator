@@ -8,7 +8,7 @@ namespace EducationalTaskGenerator.Export
     {
         private const float MaxCellSize = 26f;
         private const float MaxGridWidth = 450f;
-        private const float MaxGridHeight = 360f;
+        private const float MaxGridHeight = 310f;
 
         public bool CanRender(GeneratedTask task)
         {
@@ -19,12 +19,12 @@ namespace EducationalTaskGenerator.Export
         {
             var crossword = (CrosswordTask)task;
 
-            card.Item().Text(crossword.Title).FontSize(15).Bold();
+            card.Item().Text(crossword.Title).FontSize(16f).Bold();
             card.Item().PaddingTop(2).Text($"Вариант № {crossword.VariantNumber}")
-                .FontSize(12.5f).SemiBold().FontColor(Colors.Grey.Darken2);
+                .FontSize(14f).SemiBold().FontColor(Colors.Grey.Darken2);
 
             if (!string.IsNullOrWhiteSpace(crossword.Instructions))
-                card.Item().PaddingTop(6).Text($"Задание: {crossword.Instructions}").FontSize(12f).Italic();
+                card.Item().PaddingTop(6).Text($"Задание: {crossword.Instructions}").FontSize(14f).Italic();
 
             RenderGrid(card, crossword.CrosswordGrid);
             RenderCluesBlock(card, "По горизонтали:", crossword.HorizontalClues, 10);
@@ -36,7 +36,7 @@ namespace EducationalTaskGenerator.Export
             int rows = grid.GetLength(0);
             int cols = grid.GetLength(1);
             float cellSize = Math.Min(MaxCellSize, Math.Min(MaxGridWidth / Math.Max(1, cols), MaxGridHeight / Math.Max(1, rows)));
-            float numberFontSize = Math.Max(8f, cellSize * 0.35f);
+            float numberFontSize = Math.Max(4.5f, cellSize * 0.35f);
 
             card.Item().PaddingTop(8).AlignCenter().Table(table =>
             {
@@ -76,8 +76,8 @@ namespace EducationalTaskGenerator.Export
             if (clues == null || clues.Count == 0)
                 return;
 
-            card.Item().PaddingTop(topPadding).Text(header).FontSize(12.5f).Bold();
-            card.Item().PaddingTop(3).Text(string.Join(Environment.NewLine, clues)).FontSize(12f).LineHeight(1.2f);
+            card.Item().PaddingTop(topPadding).Text(header).FontSize(14.5f).Bold();
+            card.Item().PaddingTop(3).Text(string.Join(Environment.NewLine, clues)).FontSize(14f).LineHeight(1.2f);
         }
     }
 }

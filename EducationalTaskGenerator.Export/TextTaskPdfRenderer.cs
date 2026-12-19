@@ -12,15 +12,15 @@ namespace EducationalTaskGenerator.Export
         {
             card.Item().Row(header =>
             {
-                header.RelativeItem().Text(task.Title).FontSize(13.5f).Bold();
+                header.RelativeItem().Text(task.Title).FontSize(15.5f).Bold();
                 header.AutoItem().Text($"Вариант № {task.VariantNumber}")
-                    .FontSize(12f).SemiBold().FontColor(Colors.Grey.Darken2);
+                    .FontSize(14f).SemiBold().FontColor(Colors.Grey.Darken2);
             });
 
             if (!string.IsNullOrWhiteSpace(task.Instructions))
-                card.Item().PaddingTop(3).Text($"Задание: {task.Instructions}").FontSize(12f).Italic();
+                card.Item().PaddingTop(3).Text($"Задание: {task.Instructions}").FontSize(14f).Italic();
 
-            card.Item().PaddingTop(6).Text(task.Content).FontSize(12.5f).LineHeight(1.25f);
+            card.Item().PaddingTop(6).Text(task.Content).FontSize(14f).LineHeight(1.25f);
         }
     }
 }
