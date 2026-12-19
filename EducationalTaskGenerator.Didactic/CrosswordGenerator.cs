@@ -33,11 +33,7 @@ namespace EducationalTaskGenerator.Didactic
             if (topic?.Terms is null)
                 throw new ArgumentException("Тема не содержит понятий.", nameof(topic));
 
-            //берем понятия: не пустое и длина >=2 
-            var terms = topic.Terms
-                .Where(t => !string.IsNullOrWhiteSpace(t.Word))
-                .Select(t => new Term { Word = t.Word.Trim(), Definition = t.Definition })
-                .Where(t => t.Word.Length >= 2 && !t.Word.Contains(' '))
+            var terms = GetValidTerms(topic.Terms)
                 .OrderBy(_ => _random.Next())
                 .Take(MaxWords)
                 .ToList();
@@ -46,13 +42,14 @@ namespace EducationalTaskGenerator.Didactic
                 throw new InvalidOperationException(
                     $"Для кроссворда необходимо минимум {MinWords} отдельных слова (без пробелов, длиной от 2 букв) — " +
                     $"словосочетания не используются. В теме «{topic.Name}» найдено подходящих слов: {terms.Count}.");
+
             var placed = _gridBuilder.Build(terms); //строим сетку
 
             if (placed.Count < 2)
                 throw new InvalidOperationException(
                     "Не удалось составить кроссворд: пересечения между словами не найдены.");
 
-            var task = new CrosswordTask
+            return new CrosswordTask
             {
                 Title = $"Кроссворд: {topic.Name}",
                 Instructions = "Прочитайте определения. Подберите к каждому подходящее слово и решите кроссворд.",
@@ -62,8 +59,35 @@ namespace EducationalTaskGenerator.Didactic
                 HorizontalClues = _formatter.BuildCluesList(placed, horizontal: true),
                 VerticalClues = _formatter.BuildCluesList(placed, horizontal: false)
             };
+        }
 
-            return task;
+        private List<Term> GetValidTerms(List<Term> sourceTerms)
+        {
+            var result = new List<Term>();
+            var seenWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var term in sourceTerms)
+            {
+                if (term == null ||
+                    string.IsNullOrWhiteSpace(term.Word) ||
+                    string.IsNullOrWhiteSpace(term.Definition))
+                    continue;
+
+                string word = term.Word.Trim();
+                if (word.Length < 2 || word.Contains(' '))
+                    continue;
+
+                if (seenWords.Add(word))
+                {
+                    result.Add(new Term
+                    {
+                        Word = word,
+                        Definition = term.Definition.Trim()
+                    });
+                }
+            }
+
+            return result;
         }
     }
 }

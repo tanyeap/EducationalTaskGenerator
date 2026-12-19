@@ -22,45 +22,75 @@ namespace EducationalTaskGenerator.Didactic
             if (topic == null)
                 throw new ArgumentNullException(nameof(topic));
 
-            if (topic.Terms == null || topic.Terms.Count < 2)
-                throw new InvalidOperationException("В теме меньше 2 понятий");
-
             if (count < 1)
                 throw new ArgumentException("Количество вариантов должно быть больше 0");
 
-            // Перемешиваем общий пул терминов один раз, чтобы варианты различались
-            List<Term> pool = Shuffle(topic.Terms);
-            int poolIndex = 0;
+            List<Term> validTerms = GetValidTerms(topic.Terms);
+            if (validTerms.Count < 2)
+                throw new InvalidOperationException("В теме меньше 2 понятий");
 
-            List<GeneratedTask> variants = new List<GeneratedTask>();
+            List<Term> pool = Shuffle(validTerms);
+            int poolIndex = 0;
+            int termsPerVariant = Math.Min(6, validTerms.Count);
+            var variants = new List<GeneratedTask>();
 
             for (int i = 1; i <= count; i++)
             {
-                // Вычисляем, сколько терминов будет в одном варианте
-                int termsPerVariant = Math.Min(6, topic.Terms.Count);
-                List<Term> selectedTerms = new List<Term>(termsPerVariant);
-
-                // Набираем нужное количество терминов для текущего варианта
-                for (int k = 0; k < termsPerVariant; k++)
-                {
-                    // Если пул терминов закончился, 
-                    // перемешиваем его заново, чтобы задания не повторялись
-                    if (poolIndex >= pool.Count)
-                    {
-                        pool = Shuffle(topic.Terms);
-                        poolIndex = 0;
-                    }
-
-                    // Берем очередной термин из пула и увеличиваем счетчик
-                    selectedTerms.Add(pool[poolIndex++]);
-                }
-
-                // Собираем задание из выбранных терминов и добавляем в общий список
-                GeneratedTask task = BuildTask(topic, selectedTerms, i);
-                variants.Add(task);
+                List<Term> selectedTerms = SelectTermsForVariant(validTerms, ref pool, ref poolIndex, termsPerVariant);
+                variants.Add(BuildTask(topic, selectedTerms, i));
             }
 
             return variants;
+        }
+
+        private List<Term> SelectTermsForVariant(List<Term> validTerms, ref List<Term> pool, ref int poolIndex, int termsPerVariant)
+        {
+            var selectedTerms = new List<Term>(termsPerVariant);
+            var usedWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            while (selectedTerms.Count < termsPerVariant)
+            {
+                if (poolIndex >= pool.Count)
+                {
+                    pool = Shuffle(validTerms);
+                    poolIndex = 0;
+                }
+
+                Term candidate = pool[poolIndex++];
+                if (usedWords.Add(candidate.Word))
+                    selectedTerms.Add(candidate);
+            }
+
+            return selectedTerms;
+        }
+
+        // Отбирает только заполненные и уникальные термины
+        private List<Term> GetValidTerms(List<Term>? terms)
+        {
+            var result = new List<Term>();
+            if (terms == null)
+                return result;
+
+            var seenWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (Term term in terms)
+            {
+                if (term == null ||
+                    string.IsNullOrWhiteSpace(term.Word) ||
+                    string.IsNullOrWhiteSpace(term.Definition))
+                    continue;
+
+                string word = term.Word.Trim();
+                if (seenWords.Add(word))
+                {
+                    result.Add(new Term
+                    {
+                        Word = word,
+                        Definition = term.Definition.Trim()
+                    });
+                }
+            }
+
+            return result;
         }
 
         //метод собирает одно готовое задание
